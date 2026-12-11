@@ -42,7 +42,11 @@
     "lighthouse": 4,
     "sandbox": 4,
     "sandbox_high": 4,
-    "labyrinth": 4
+    "labyrinth": 4,
+    "icebreaker": 4,
+    "laboratory_dark": 4,
+    "factory_event": 4,
+    "laboratory_event": 4
   },
   //Static loot multiplier, higher number = more
   "StaticLootMultiplier": {
@@ -58,7 +62,11 @@
     "lighthouse": 2,
     "sandbox": 2,
     "sandbox_high": 2,
-    "labyrinth": 2
+    "labyrinth": 2,
+    "icebreaker": 2,
+    "laboratory_dark": 2,
+    "factory_event": 2,
+    "laboratory_event": 2
   },
   //Maximum loot generation limits, higher number = higher limit (Would recommend leaving this as is)
   "Limits": {
@@ -74,7 +82,11 @@
     "lighthouse": 20000,
     "sandbox": 10000,
     "sandbox_high": 10000,
-    "labyrinth": 3000
+    "labyrinth": 3000,
+    "icebreaker": 3000,
+    "laboratory_dark": 10000,
+    "factory_event": 2000,
+    "laboratory_event": 10000
   },
   "MarkedRoomConfig": {
     //Marked room loot multiplier, higher = more loot probability

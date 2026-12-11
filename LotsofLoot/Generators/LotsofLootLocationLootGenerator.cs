@@ -38,6 +38,16 @@ public class LotsofLootLocationLootGenerator(
     IEnumerable<ILootItemCreator> lootItemCreators
 )
 {
+    /// <summary>
+    /// Check whether the active preset sets loot values for a location
+    /// </summary>
+    /// <param name="locationName">Location id in lower case</param>
+    /// <returns>True when Lots of Loot generates the location's loose loot</returns>
+    public bool HandlesLocation(string locationName)
+    {
+        return config.LotsofLootPresetConfig.Limits.ContainsKey(locationName);
+    }
+
     public List<SpawnpointTemplate> GenerateDynamicLoot(
         LooseLoot dynamicLootDist,
         Dictionary<string, IEnumerable<StaticAmmoDetails>> staticAmmoDist,

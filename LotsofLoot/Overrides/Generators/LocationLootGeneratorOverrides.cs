@@ -35,6 +35,12 @@ public sealed class GenerateDynamicLootOverride : AbstractPatch
         ref List<SpawnpointTemplate> __result
     )
     {
+        // The tutorial and Terminal place scripted loot, so maps without preset values keep SPT's own loose loot
+        if (!_lotsofLootLocationLootGenerator.HandlesLocation(locationName))
+        {
+            return true;
+        }
+
         __result = _lotsofLootLocationLootGenerator.GenerateDynamicLoot(dynamicLootDist, staticAmmoDist, locationName);
 
         return false;

@@ -173,6 +173,7 @@ public class ConfigService(
                 return false;
             }
 
+            AddMissingLocations(preset, loadedPreset);
             CurrentlyLoadedPreset = preset;
             LotsofLootPresetConfig = loadedPreset;
             EditablePresetHolder = new EditablePresetHolder(LotsofLootPresetConfig);
@@ -221,6 +222,7 @@ public class ConfigService(
                 return false;
             }
 
+            AddMissingLocations(preset, loadedPreset);
             CurrentlyLoadedPreset = preset;
             LotsofLootPresetConfig = loadedPreset;
 
@@ -236,6 +238,16 @@ public class ConfigService(
         {
             logger.Error($"[Lots of Loot Redux] Failed to apply preset '{preset}' for this raid", ex);
             return false;
+        }
+    }
+
+    private void AddMissingLocations(string preset, LotsofLootPresetConfig loadedPreset)
+    {
+        var added = PresetLocations.AddMissing(loadedPreset);
+
+        if (added.Count > 0)
+        {
+            logger.Info($"[Lots of Loot Redux] Preset '{preset}' had no values for {string.Join(", ", added)}, using the defaults");
         }
     }
 
