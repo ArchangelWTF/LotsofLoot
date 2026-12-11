@@ -29,6 +29,7 @@ public sealed class GenerateDynamicLootOverride : AbstractPatch
 
     [PatchPrefix]
     public static bool Prefix(
+        LocationLootGenerator __instance,
         LooseLoot dynamicLootDist,
         Dictionary<string, IEnumerable<StaticAmmoDetails>> staticAmmoDist,
         string locationName,
@@ -41,7 +42,7 @@ public sealed class GenerateDynamicLootOverride : AbstractPatch
             return true;
         }
 
-        __result = _lotsofLootLocationLootGenerator.GenerateDynamicLoot(dynamicLootDist, staticAmmoDist, locationName);
+        __result = _lotsofLootLocationLootGenerator.GenerateDynamicLoot(__instance, dynamicLootDist, staticAmmoDist, locationName);
 
         return false;
     }

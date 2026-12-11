@@ -2,17 +2,20 @@
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Generators;
 using SPTarkov.Server.Core.Generators.Loot;
+using SPTarkov.Server.Core.Helpers.InRaid;
 using SPTarkov.Server.Core.Models.Eft.Common;
 
 namespace LotsofLoot.Helpers;
 
 [Injectable]
-public class LocationLootGeneratorReflectionHelper(LocationLootGenerator locationLootGenerator)
+public class LocationLootGeneratorReflectionHelper
 {
     private static MethodInfo? _forcedDynamicLootMethod = null;
     private static MethodInfo? _looseLootMultiplierForLocationMethod = null;
+    private static FieldInfo? _counterTrackerField = null;
 
     public List<SpawnpointTemplate> GetForcedDynamicLoot(
+        LocationLootGenerator locationLootGenerator,
         IEnumerable<Spawnpoint> forcedSpawnPoints,
         string locationName,
         Dictionary<string, IEnumerable<StaticAmmoDetails>> staticAmmoDist
@@ -42,7 +45,7 @@ public class LocationLootGeneratorReflectionHelper(LocationLootGenerator locatio
         return result;
     }
 
-    public double GetLooseLootMultiplierForLocation(string location)
+    public double GetLooseLootMultiplierForLocation(LocationLootGenerator locationLootGenerator, string location)
     {
         if (_looseLootMultiplierForLocationMethod is null)
         {
@@ -63,5 +66,23 @@ public class LocationLootGeneratorReflectionHelper(LocationLootGenerator locatio
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Get the spawn counter of the generator that is building a raid's loot
+    /// </summary>
+    /// <param name="locationLootGenerator">Generator whose GenerateLocationLoot call is running</param>
+    /// <returns>Counter holding the map's spawn limits and what the static containers already used of them</returns>
+    public CounterTrackerHelper GetCounterTracker(LocationLootGenerator locationLootGenerator)
+    {
+        // The counter is a captured constructor parameter, so it is found by type rather than by its generated name.
+        // Private fields of a base class only show on the declaring type, which covers mods that subclass the generator
+        _counterTrackerField ??=
+            typeof(LocationLootGenerator)
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+                .FirstOrDefault(field => field.FieldType == typeof(CounterTrackerHelper))
+            ?? throw new MissingFieldException($"Could not find a CounterTrackerHelper on {nameof(LocationLootGenerator)}");
+
+        return (CounterTrackerHelper)_counterTrackerField.GetValue(locationLootGenerator)!;
     }
 }

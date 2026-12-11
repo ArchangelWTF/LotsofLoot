@@ -29,7 +29,6 @@ public class LotsofLootLocationLootGenerator(
     SeasonalEventService seasonalEventService,
     LotsOfLootLogger logger,
     ConfigService config,
-    CounterTrackerHelper counterTrackerHelper,
     ServerLocalisationService serverLocalisationService,
     LocationLootGeneratorReflectionHelper locationLootGeneratorReflectionHelper,
     LocationConfig locationConfig,
@@ -49,11 +48,15 @@ public class LotsofLootLocationLootGenerator(
     }
 
     public List<SpawnpointTemplate> GenerateDynamicLoot(
+        LocationLootGenerator sptGenerator,
         LooseLoot dynamicLootDist,
         Dictionary<string, IEnumerable<StaticAmmoDetails>> staticAmmoDist,
         string locationName
     )
     {
+        // SPT's own generator holds this raid's spawn limits, and its static containers already counted against them
+        var spawnLimits = locationLootGeneratorReflectionHelper.GetCounterTracker(sptGenerator);
+
         List<SpawnpointTemplate> loot = [];
 
         bool christmasEnabled = seasonalEventService.ChristmasEventEnabled();
@@ -128,7 +131,9 @@ public class LotsofLootLocationLootGenerator(
             spawnPointArray.Add(new ProbabilityObject<string, Spawnpoint>(spawnPoint.Template.Id, spawnPoint.Probability ?? 0, spawnPoint));
         }
 
-        loot.AddRange(locationLootGeneratorReflectionHelper.GetForcedDynamicLoot(dynamicForcedSpawnPoints, locationName, staticAmmoDist));
+        loot.AddRange(
+            locationLootGeneratorReflectionHelper.GetForcedDynamicLoot(sptGenerator, dynamicForcedSpawnPoints, locationName, staticAmmoDist)
+        );
 
         var desiredSpawnPointCount = 0;
 
@@ -149,14 +154,14 @@ public class LotsofLootLocationLootGenerator(
             }
 
             desiredSpawnPointCount = (int)
-                Math.Round(locationLootGeneratorReflectionHelper.GetLooseLootMultiplierForLocation(locationName) * rawValue);
+                Math.Round(locationLootGeneratorReflectionHelper.GetLooseLootMultiplierForLocation(sptGenerator, locationName) * rawValue);
         }
         else
         {
             // Default SPT calculation
             desiredSpawnPointCount = (int)
                 Math.Round(
-                    locationLootGeneratorReflectionHelper.GetLooseLootMultiplierForLocation(locationName)
+                    locationLootGeneratorReflectionHelper.GetLooseLootMultiplierForLocation(sptGenerator, locationName)
                         * randomUtil.GetNormallyDistributedRandomNumber(
                             dynamicLootDist.SpawnpointCount.Mean,
                             dynamicLootDist.SpawnpointCount.Std
@@ -269,7 +274,7 @@ public class LotsofLootLocationLootGenerator(
             var createItemResult = CreateStaticLootItem(chosenItem.Template, staticAmmoDist, null);
 
             // If count reaches max, skip adding item to loot
-            if (counterTrackerHelper.IncrementCount(createItemResult.Items.FirstOrDefault().Template))
+            if (spawnLimits.IncrementCount(createItemResult.Items.FirstOrDefault().Template))
             {
                 continue;
             }
