@@ -6,7 +6,7 @@
     <OutputType>Library</OutputType>
     <ReleaseOutputDir>..\Build\SPT_Runtime\user\mods\archangelwtf-lotsoflootredux\</ReleaseOutputDir>
     <!-- Local default; CI overrides it from the release tag with -p:Version= -->
-    <Version>4.2.0</Version>
+    <Version>5.0.0</Version>
   </PropertyGroup>
   <!-- Bakes $(Version) in as a const so the mod metadata never has to be bumped by hand -->
   <Target Name="GenerateBuildInfo" BeforeTargets="BeforeCompile">
@@ -24,11 +24,11 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
-    <PackageReference Include="SPTushonka.Common" Version="4.1.2" />
-    <PackageReference Include="SPTushonka.DI" Version="4.1.2" />
-    <PackageReference Include="SPTushonka.Reflection" Version="4.1.2" />
-    <PackageReference Include="SPTushonka.Server.Core" Version="4.1.2" />
-    <PackageReference Include="SPTushonka.Server.Web" Version="4.1.2" />
+    <PackageReference Include="SPTushonka.Common" Version="5.0.0-pre.202612101901" />
+    <PackageReference Include="SPTushonka.DI" Version="5.0.0-pre.202612101901" />
+    <PackageReference Include="SPTushonka.Reflection" Version="5.0.0-pre.202612101901" />
+    <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0-pre.202612101901" />
+    <PackageReference Include="SPTushonka.Server.Web" Version="5.0.0-pre.202612101901" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="wwwroot\" />

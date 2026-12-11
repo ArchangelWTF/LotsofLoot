@@ -50,10 +50,4 @@ public sealed class GeneralPresetConfig
     /// allow low rolls to stay low (more randomness).
     /// </summary>
     public required double ReduceLowLooseLootRollsAmount { get; set; }
-
-    /// <summary>
-    ///     Whether scav raids that start part way through keep the full loot multipliers
-    /// </summary>
-    // Not required so presets saved before this setting still load
-    public bool KeepFullScavRaidLoot { get; set; }
 }

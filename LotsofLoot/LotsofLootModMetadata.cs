@@ -14,7 +14,7 @@ public record LotsofLootModMetadata : IModMetadata, IModBlazorMetadata
     public string Author { get; init; } = "ArchangelWTF";
     public List<string>? Contributors { get; init; } = ["RainbowPC"];
     public Version Version { get; init; } = new(BuildInfo.Version);
-    public Range SptVersion { get; init; } = new("~4.1");
+    public Range SptVersion { get; init; } = new("~5.0");
     public List<string>? Incompatibilities { get; init; } = [];
     public Dictionary<string, Range>? ModDependencies { get; init; } = [];
     public string? Url { get; init; } = "https://github.com/ArchangelWTF/LotsofLoot";

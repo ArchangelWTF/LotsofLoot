@@ -12,23 +12,22 @@
     },
     "LootContainersRandom": true,
     "ReduceLowLooseLootRolls": false,
-    "ReduceLowLooseLootRollsAmount": 0.45,
-    "KeepFullScavRaidLoot": false
+    "ReduceLowLooseLootRollsAmount": 0.45
   },
   "LooseLootMultiplier": {
-    "bigmap": 7.5,
-    "factory4_day": 7.5,
-    "factory4_night": 7.5,
-    "woods": 7.5,
-    "interchange": 7.5,
-    "laboratory": 7.5,
-    "rezervbase": 7.5,
-    "shoreline": 7.5,
-    "tarkovstreets": 7.5,
-    "lighthouse": 7.5,
-    "sandbox": 7.5,
-    "sandbox_high": 7.5,
-    "labyrinth": 7.5
+    "bigmap": 4,
+    "factory4_day": 4,
+    "factory4_night": 4,
+    "woods": 4,
+    "interchange": 4,
+    "laboratory": 4,
+    "rezervbase": 4,
+    "shoreline": 4,
+    "tarkovstreets": 4,
+    "lighthouse": 4,
+    "sandbox": 4,
+    "sandbox_high": 4,
+    "labyrinth": 4
   },
   "StaticLootMultiplier": {
     "bigmap": 2,

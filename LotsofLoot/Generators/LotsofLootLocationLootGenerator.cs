@@ -57,6 +57,12 @@ public class LotsofLootLocationLootGenerator(
                 .SpawnpointsForced.Where(point => !point.Template.Id.StartsWith("christmas", StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
+        // Scourge quest items spawn only while that event runs
+        if (!seasonalEventService.ScourgeEventEnabled())
+        {
+            dynamicForcedSpawnPoints.RemoveAll(point => point.Template.Id.Contains("scourge", StringComparison.OrdinalIgnoreCase));
+        }
+
         var blacklistedSpawnPoints = locationConfig.LooseLootBlacklist.GetValueOrDefault(locationName);
 
         // Init empty array to hold spawn points, letting us pick them pseudo-randomly
@@ -96,7 +102,7 @@ public class LotsofLootLocationLootGenerator(
             }
 
             // Handle IsAlwaysSpawn, add to forced spawn points and skip these
-            if (spawnPoint.Template.IsAlwaysSpawn.GetValueOrDefault())
+            if (spawnPoint.Template.IsAlwaysSpawn)
             {
                 dynamicForcedSpawnPoints.Add(spawnPoint);
                 continue;
