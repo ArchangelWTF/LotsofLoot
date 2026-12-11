@@ -6,12 +6,12 @@ public static class SpawnpointExtensionMethods
 {
     public static bool IsMarkedRoomSpawnpoint(this Spawnpoint spawnpoint, string locationId)
     {
-        if (spawnpoint.Template is null)
-        {
-            return false;
-        }
+        return spawnpoint.Template is not null && spawnpoint.Template.IsMarkedRoomSpawnpoint(locationId);
+    }
 
-        var pos = spawnpoint.Template.Position;
+    public static bool IsMarkedRoomSpawnpoint(this SpawnpointTemplate template, string locationId)
+    {
+        var pos = template.Position;
 
         if (locationId == "bigmap")
         {

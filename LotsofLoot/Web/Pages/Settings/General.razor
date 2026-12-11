@@ -91,6 +91,110 @@
         </MudPaper>
 
         <MudPaper Elevation="0" Class="lotsofloot-section spt-panel pa-4">
+            <MudText Typo="Typo.h6">TarCoins</MudText>
+            <MudText Typo="Typo.body2" Class="lotsofloot-option-description">
+                TarCoins only spawn on maps with a TarCoin limit, and never more stacks than it allows. Every map but Ground
+                Zero, the tutorial and Terminal sets its own limit, and the Loot page can change it per map. A share of 0.05
+                makes one draw in twenty a TarCoin stack.
+            </MudText>
+            <MudGrid>
+                <ConfigSwitch Key="Tarcoins.Enabled"
+                  Label="Spawn TarCoins"
+                  Tooltip="Adds TarCoins to marked rooms, safes and cash registers"
+                  @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.Enabled"
+                  OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.Enabled"
+                  DefaultValue="false"/>
+
+                @if (configService.EditablePresetHolder.presetConfig.Tarcoins.Enabled)
+                {
+                    <ConfigSlider SliderType="int" Key="Tarcoins.MaxInRaid"
+                      Label="Carry limit in raid"
+                      Tooltip="Most TarCoins a player can carry in raid, the game's own limit is 100"
+                      WarningText="Players pick up a change the next time they log in"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.MaxInRaid"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.MaxInRaid"
+                      Min="100" Max="10000" Steps="100"
+                      DefaultValue="TarcoinPresetConfig.DefaultMaxInRaid"/>
+
+                    <ConfigSlider SliderType="double" Key="Tarcoins.MarkedRoomShare"
+                      Label="Marked room share"
+                      Tooltip="Share of each marked room spawn point's pool that is a TarCoin stack"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.MarkedRoomShare"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.MarkedRoomShare"
+                      Min="0.0"
+                      Max="0.5"
+                      Steps="0.005"
+                      DefaultValue="TarcoinPresetConfig.DefaultMarkedRoomShare"/>
+
+                    <ConfigSlider SliderType="double" Key="Tarcoins.LooseMoneyShare"
+                      Label="Loose money share"
+                      Tooltip="Share of the pool of every loose spawn point that can hold roubles, dollars or euros. 0 keeps TarCoins off loose spots"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.LooseMoneyShare"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.LooseMoneyShare"
+                      Min="0.0"
+                      Max="0.1"
+                      Steps="0.001"
+                      DefaultValue="TarcoinPresetConfig.DefaultLooseMoneyShare"/>
+
+                    <ConfigSlider SliderType="int" Key="Tarcoins.MarkedRoomStackMin"
+                      Label="Marked room stack minimum"
+                      Tooltip="Fewest coins in one TarCoin stack in a marked room"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.MarkedRoomStack.Min"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.MarkedRoomStack.Min"
+                      Min="1" Max="10000" Steps="5"
+                      DefaultValue="tarcoinDefaults.MarkedRoomStack.Min"/>
+
+                    <ConfigSlider SliderType="int" Key="Tarcoins.MarkedRoomStackMax"
+                      Label="Marked room stack maximum"
+                      Tooltip="Most coins in one TarCoin stack in a marked room"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.MarkedRoomStack.Max"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.MarkedRoomStack.Max"
+                      Min="1" Max="10000" Steps="5"
+                      DefaultValue="tarcoinDefaults.MarkedRoomStack.Max"/>
+
+                    <ConfigSlider SliderType="int" Key="Tarcoins.ContainerStackMin"
+                      Label="Container stack minimum"
+                      Tooltip="Fewest coins in one TarCoin stack in a safe or cash register"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.ContainerStack.Min"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.ContainerStack.Min"
+                      Min="1" Max="10000" Steps="5"
+                      DefaultValue="tarcoinDefaults.ContainerStack.Min"/>
+
+                    <ConfigSlider SliderType="int" Key="Tarcoins.ContainerStackMax"
+                      Label="Container stack maximum"
+                      Tooltip="Most coins in one TarCoin stack in a safe or cash register"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.ContainerStack.Max"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.ContainerStack.Max"
+                      Min="1" Max="10000" Steps="5"
+                      DefaultValue="tarcoinDefaults.ContainerStack.Max"/>
+
+                    <ConfigSlider SliderType="int" Key="Tarcoins.LooseStackMin"
+                      Label="Loose stack minimum"
+                      Tooltip="Fewest coins in one TarCoin stack on a loose money spot"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.LooseStack.Min"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.LooseStack.Min"
+                      Min="1" Max="10000" Steps="5"
+                      DefaultValue="tarcoinDefaults.LooseStack.Min"/>
+
+                    <ConfigSlider SliderType="int" Key="Tarcoins.LooseStackMax"
+                      Label="Loose stack maximum"
+                      Tooltip="Most coins in one TarCoin stack on a loose money spot"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.LooseStack.Max"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.LooseStack.Max"
+                      Min="1" Max="10000" Steps="5"
+                      DefaultValue="tarcoinDefaults.LooseStack.Max"/>
+
+                    <ConfigMongoIdDictionary Key="Tarcoins.Containers"
+                      Label="Container shares"
+                      Tooltip="Share of a container's item pool that is a TarCoin stack, by container"
+                      @bind-Value="configService.EditablePresetHolder.presetConfig.Tarcoins.Containers"
+                      OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.Containers"
+                      DefaultValue="tarcoinDefaults.Containers"/>
+                }
+            </MudGrid>
+        </MudPaper>
+
+        <MudPaper Elevation="0" Class="lotsofloot-section spt-panel pa-4">
             <MudText Typo="Typo.h6">Mod</MudText>
             <MudText Typo="Typo.body2" Class="lotsofloot-option-description">
                 These settings live in the mod's config.json rather than in a preset. The Save button does not apply to
@@ -117,6 +221,8 @@
                 // Rusted bloody key
                 { "64d4b23dc1b37504b41ac2b6", 1000000 }
     };
+
+    private static readonly TarcoinPresetConfig tarcoinDefaults = new();
 
     protected override void OnInitialized()
     {

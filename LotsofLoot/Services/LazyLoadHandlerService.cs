@@ -14,6 +14,7 @@ public class LazyLoadHandlerService(
     LocationTable locationTable,
     ConfigService configService,
     LootRoomHelper lootRoomHelper,
+    TarcoinHelper tarcoinHelper,
     LotsOfLootLogger logger
 )
 {
@@ -29,7 +30,7 @@ public class LazyLoadHandlerService(
             {
                 location.StaticLoot.AddTransformer(lazyloadedStaticLootData =>
                 {
-                    HandleStaticLootLazyLoad(locationId, lazyloadedStaticLootData);
+                    HandleStaticLootLazyLoad(location, lazyloadedStaticLootData);
 
                     return lazyloadedStaticLootData;
                 });
@@ -39,7 +40,7 @@ public class LazyLoadHandlerService(
             {
                 location.LooseLoot.AddTransformer(lazyLoadedLooseLootData =>
                 {
-                    HandleLooseLootLazyLoad(locationId, lazyLoadedLooseLootData);
+                    HandleLooseLootLazyLoad(locationId, location, lazyLoadedLooseLootData);
 
                     return lazyLoadedLooseLootData;
                 });
@@ -47,7 +48,7 @@ public class LazyLoadHandlerService(
         }
     }
 
-    private void HandleStaticLootLazyLoad(string locationId, Dictionary<MongoId, StaticLootDetails>? staticLootData)
+    private void HandleStaticLootLazyLoad(Location location, Dictionary<MongoId, StaticLootDetails>? staticLootData)
     {
         //This should not be null, but just in case.
         if (staticLootData is null)
@@ -90,13 +91,15 @@ public class LazyLoadHandlerService(
                 item => item.RelativeProbability,
                 (item, weight) => item.RelativeProbability = (float)weight
             );
+
+            tarcoinHelper.AddToStaticLoot(location.Base, containerId, lootDetails);
         }
 
         sw.Stop();
         logger.Info($"HandleStaticLootLazyLoad finished, took {sw.ElapsedMilliseconds}ms");
     }
 
-    private void HandleLooseLootLazyLoad(string locationId, LooseLoot? looseLootData)
+    private void HandleLooseLootLazyLoad(string locationId, Location location, LooseLoot? looseLootData)
     {
         //This should not be null, but just in case.
         if (looseLootData is null || looseLootData.Spawnpoints is null)
@@ -111,6 +114,8 @@ public class LazyLoadHandlerService(
             ChangeProbabilityOfPool(locationId, spawnpoint);
 
             lootRoomHelper.AdjustLootRooms(locationId, spawnpoint);
+
+            tarcoinHelper.AddToLooseSpawnpoint(location.Base, spawnpoint);
 
             //Todo: This still needs AddToRustedKeyRoom for streets
         }

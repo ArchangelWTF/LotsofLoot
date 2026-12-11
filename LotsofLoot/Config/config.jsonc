@@ -336,5 +336,59 @@
     "61aa1ead84ea0800645777fd": 1,
     //Weapon crate
     "578f87ad245977356274f2cc": 1
+  },
+  //TarCoins in raid. They only spawn on maps with a TarCoin limit, and never more stacks than it allows
+  "Tarcoins": {
+    "Enabled": false,
+    //Most TarCoin stacks per raid by map id, in place of the map's own limit. 0 keeps a map free of TarCoins.
+    //Every map but sandbox, sandbox_start and terminal has its own limit, for example "terminal": 10 allows them there
+    "MapLimits": {},
+    //Multiplier on the safe, register and loose money chances by map id, 1 for maps not listed. Marked rooms keep their chance.
+    //The defaults give about 250 coins per raid outside the marked room on every map that has safes or registers
+    "MapShareMultipliers": {
+      "bigmap": 1.25,
+      "factory4_day": 2.3,
+      "factory4_night": 2.3,
+      "woods": 12,
+      "interchange": 0.95,
+      "laboratory": 2.6,
+      "rezervbase": 2.2,
+      "shoreline": 1,
+      "tarkovstreets": 0.45,
+      "lighthouse": 8,
+      "sandbox_high": 1.7,
+      "laboratory_dark": 2.4,
+      "factory_event": 15,
+      "laboratory_event": 2.7
+    },
+    //Most TarCoins a player can carry in raid, the game's own limit is 100. Clients pick up a change when they log in
+    "MaxInRaid": 2500,
+    //Share of each marked room spawn point's pool that is a TarCoin stack, 0.05 means one draw in twenty
+    "MarkedRoomShare": 0.05,
+    //Coins in one stack, by where it spawned. The TarCoin stack size grows to fit the largest maximum
+    "MarkedRoomStack": { "Min": 200, "Max": 500 },
+    "ContainerStack": { "Min": 100, "Max": 200 },
+    "LooseStack": { "Min": 10, "Max": 30 },
+    //Share of the pool of every loose spawn point that can hold roubles, dollars or euros. 0 keeps TarCoins off loose spots
+    "LooseMoneyShare": 0,
+    //Share of a container's item pool that is a TarCoin stack
+    "Containers": {
+      //Safe
+      "578f8782245977354405a1e3": 0.03,
+      //Safe (lift)
+      "6a6a4c751cac0620b20ad5fb": 0.03,
+      //Bank safe
+      "64d11702dd0cd96ab82c3280": 0.03,
+      //Bank safe (rich)
+      "66acff0a1d8e1083b303f5af": 0.03,
+      //Cash register
+      "578f879c24597735401e6bc6": 0.005,
+      //Cash register (large)
+      "5ad74cf586f774391278f6f0": 0.005,
+      //Cash register (large, rich)
+      "6ab0ec1bf193bffd360d9d10": 0.005,
+      //Cash register (bank)
+      "64d116f41a9c6143a956127d": 0.005
+    }
   }
 }

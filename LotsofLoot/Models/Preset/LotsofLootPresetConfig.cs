@@ -45,4 +45,7 @@ public sealed class LotsofLootPresetConfig
     /// Relative chance multiplier that no items spawn in this container, values: 0 = items every time, 1 = no change
     /// </summary>
     public required Dictionary<MongoId, double> Containers { get; set; }
+
+    // Optional so presets saved before TarCoin spawns existed load with them off
+    public TarcoinPresetConfig Tarcoins { get; set; } = new();
 }

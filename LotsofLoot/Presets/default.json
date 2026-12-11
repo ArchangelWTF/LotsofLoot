@@ -221,5 +221,41 @@
     "61aa1e9a32a4743c3453d2cf": 1,
     "61aa1ead84ea0800645777fd": 1,
     "578f87ad245977356274f2cc": 1
+  },
+  "Tarcoins": {
+    "Enabled": false,
+    "MapLimits": {},
+    "MapShareMultipliers": {
+      "bigmap": 1.25,
+      "factory4_day": 2.3,
+      "factory4_night": 2.3,
+      "woods": 12,
+      "interchange": 0.95,
+      "laboratory": 2.6,
+      "rezervbase": 2.2,
+      "shoreline": 1,
+      "tarkovstreets": 0.45,
+      "lighthouse": 8,
+      "sandbox_high": 1.7,
+      "laboratory_dark": 2.4,
+      "factory_event": 15,
+      "laboratory_event": 2.7
+    },
+    "MaxInRaid": 2500,
+    "MarkedRoomShare": 0.05,
+    "MarkedRoomStack": { "Min": 200, "Max": 500 },
+    "ContainerStack": { "Min": 100, "Max": 200 },
+    "LooseStack": { "Min": 10, "Max": 30 },
+    "LooseMoneyShare": 0,
+    "Containers": {
+      "578f8782245977354405a1e3": 0.03,
+      "6a6a4c751cac0620b20ad5fb": 0.03,
+      "64d11702dd0cd96ab82c3280": 0.03,
+      "66acff0a1d8e1083b303f5af": 0.03,
+      "578f879c24597735401e6bc6": 0.005,
+      "5ad74cf586f774391278f6f0": 0.005,
+      "6ab0ec1bf193bffd360d9d10": 0.005,
+      "64d116f41a9c6143a956127d": 0.005
+    }
   }
 }

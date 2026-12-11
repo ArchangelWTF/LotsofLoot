@@ -1,6 +1,10 @@
 @implements IDisposable;
 
+@using LotsofLoot.Helpers
+@using SPTarkov.Server.Core.Models.Spt.Tables
+
 @inject ConfigService configService
+@inject LocationTable locationTable
 
 @* Every location exposes the same four or five sliders, so they are driven off PresetLocations.All rather than
    written out for every map. *@
@@ -81,6 +85,31 @@
                   Max="50000"
                   Steps="1000"
                   DefaultValue="location.DefaultLimit" />
+
+    @if (Preset.Tarcoins.Enabled)
+    {
+        <ConfigSlider SliderType="int" Key="@($"Loot.Locations.{location.Key}TarcoinLimit")"
+                      Label="TarCoin stack limit"
+                      Tooltip="Most TarCoin stacks one raid can spawn. The default is the map's own limit, 0 spawns none"
+                      Value="TarcoinLimit(Preset, location.MapId)"
+                      ValueChanged="@(value => Preset.Tarcoins.MapLimits[location.MapId] = value)"
+                      OriginalValue="TarcoinLimit(Original, location.MapId)"
+                      Min="0"
+                      Max="100"
+                      Steps="1"
+                      DefaultValue="MapTarcoinLimit(location.MapId)" />
+
+        <ConfigSlider SliderType="double" Key="@($"Loot.Locations.{location.Key}TarcoinMultiplier")"
+                      Label="TarCoin chance multiplier"
+                      Tooltip="Multiplies the TarCoin chance of this map's safes, registers and loose money spots. Marked rooms keep theirs"
+                      Value="TarcoinHelper.GetMapMultiplier(location.MapId, Preset.Tarcoins)"
+                      ValueChanged="@(value => Preset.Tarcoins.MapShareMultipliers[location.MapId] = value)"
+                      OriginalValue="TarcoinHelper.GetMapMultiplier(location.MapId, Original.Tarcoins)"
+                      Min="0"
+                      Max="20"
+                      Steps="0.05"
+                      DefaultValue="TarcoinHelper.GetMapMultiplier(location.MapId, tarcoinDefaults)" />
+    }
 }
 
 @code {
@@ -109,7 +138,22 @@
 
         return sharedLabels.Any(label => SettingsFilter.Matches(FilterText, label))
             || (location.HasMarkedRoom && SettingsFilter.Matches(FilterText, "Marked room loot multiplier"))
-            || (location.HasRefRoom && SettingsFilter.Matches(FilterText, "Ref room loot multiplier"));
+            || (location.HasRefRoom && SettingsFilter.Matches(FilterText, "Ref room loot multiplier"))
+            || (Preset.Tarcoins.Enabled
+                && (SettingsFilter.Matches(FilterText, "TarCoin stack limit") || SettingsFilter.Matches(FilterText, "TarCoin chance multiplier")));
+    }
+
+    private static readonly TarcoinPresetConfig tarcoinDefaults = new();
+
+    private int MapTarcoinLimit(string mapId)
+    {
+        var map = locationTable.GetLocation(mapId);
+        return map?.Base is null ? 0 : TarcoinHelper.GetMapLimit(map.Base);
+    }
+
+    private int TarcoinLimit(LotsofLootPresetConfig preset, string mapId)
+    {
+        return preset.Tarcoins.MapLimits.TryGetValue(mapId, out var limit) ? limit : MapTarcoinLimit(mapId);
     }
 
     protected override void OnInitialized()
