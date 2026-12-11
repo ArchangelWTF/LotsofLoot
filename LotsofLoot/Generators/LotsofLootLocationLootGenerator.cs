@@ -207,9 +207,18 @@ public class LotsofLootLocationLootGenerator(
             }
         }
 
+        // Spawn points that share a template id are drawn as the first of them, so one can come up twice.
+        // The first pass already replaced its pool with the placed item, so a second pass only finds an empty pool
+        HashSet<Spawnpoint> placed = new(ReferenceEqualityComparer.Instance);
+
         // Iterate over spawnPoints
         foreach (var spawnPoint in chosenSpawnPoints)
         {
+            if (!placed.Add(spawnPoint))
+            {
+                continue;
+            }
+
             // SpawnPoint is invalid, skip it
             if (spawnPoint.Template is null)
             {
