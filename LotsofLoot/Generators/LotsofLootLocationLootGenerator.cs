@@ -273,6 +273,14 @@ public class LotsofLootLocationLootGenerator(
 
             // Draw a random item from the spawn points possible items
             var chosenComposedKey = itemArray.Draw().FirstOrDefault();
+
+            // Nothing is drawn when the preset sets every item of the pool to 0.
+            // Weapon parts have no key either, so searching for an empty key would place a loose part
+            if (chosenComposedKey is null)
+            {
+                continue;
+            }
+
             var chosenItem = spawnPoint.Template.Items.FirstOrDefault(item => item.ComposedKey == chosenComposedKey);
             if (chosenItem is null)
             {
