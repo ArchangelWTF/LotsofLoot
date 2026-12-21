@@ -20,7 +20,11 @@ public sealed record LootLocation(
 
 public static class PresetLocations
 {
+#if SPT_4_1
+    public const double DefaultLooseLootMultiplier = 7.5;
+#else
     public const double DefaultLooseLootMultiplier = 4;
+#endif
     public const double DefaultStaticLootMultiplier = 2;
 
     public static readonly LootLocation[] All =
@@ -38,10 +42,12 @@ public static class PresetLocations
         new("GroundZero", "sandbox", "Ground Zero", 10000),
         new("GroundZeroHigh", "sandbox_high", "Ground Zero (High)", 10000),
         new("Labyrinth", "labyrinth", "Labyrinth", 3000),
+#if SPT_5_0
         new("Icebreaker", "icebreaker", "Icebreaker", 3000),
         new("LaboratoryDark", "laboratory_dark", "Laboratory (Dark)", 10000),
         new("InfectedFactory", "factory_event", "Infected Factory", 2000),
         new("InfectedLab", "laboratory_event", "Infected Lab", 10000),
+#endif
     ];
 
     /// <summary>

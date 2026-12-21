@@ -11,7 +11,14 @@ public static class SpawnpointExtensionMethods
 
     public static bool IsMarkedRoomSpawnpoint(this SpawnpointTemplate template, string locationId)
     {
-        var pos = template.Position;
+        // The position is only nullable on SPT 4.1
+        Vector3? position = template.Position;
+        if (position is null)
+        {
+            return false;
+        }
+
+        var pos = position.Value;
 
         if (locationId == "bigmap")
         {
@@ -68,12 +75,13 @@ public static class SpawnpointExtensionMethods
 
     public static bool IsRefKeySpawnpoint(this Spawnpoint spawnpoint, string locationId)
     {
-        if (spawnpoint.Template is null)
+        Vector3? position = spawnpoint.Template?.Position;
+        if (position is null)
         {
             return false;
         }
 
-        var pos = spawnpoint.Template.Position;
+        var pos = position.Value;
 
         if (locationId == "woods")
         {

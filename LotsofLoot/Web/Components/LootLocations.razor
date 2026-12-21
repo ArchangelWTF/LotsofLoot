@@ -86,6 +86,7 @@
                   Steps="1000"
                   DefaultValue="location.DefaultLimit" />
 
+#if SPT_5_0
     @if (Preset.Tarcoins.Enabled)
     {
         <ConfigSlider SliderType="int" Key="@($"Loot.Locations.{location.Key}TarcoinLimit")"
@@ -110,6 +111,7 @@
                       Steps="0.05"
                       DefaultValue="TarcoinHelper.GetMapMultiplier(location.MapId, tarcoinDefaults)" />
     }
+#endif
 }
 
 @code {
@@ -138,11 +140,14 @@
 
         return sharedLabels.Any(label => SettingsFilter.Matches(FilterText, label))
             || (location.HasMarkedRoom && SettingsFilter.Matches(FilterText, "Marked room loot multiplier"))
-            || (location.HasRefRoom && SettingsFilter.Matches(FilterText, "Ref room loot multiplier"))
+#if SPT_5_0
             || (Preset.Tarcoins.Enabled
-                && (SettingsFilter.Matches(FilterText, "TarCoin stack limit") || SettingsFilter.Matches(FilterText, "TarCoin chance multiplier")));
+                && (SettingsFilter.Matches(FilterText, "TarCoin stack limit") || SettingsFilter.Matches(FilterText, "TarCoin chance multiplier")))
+#endif
+            || (location.HasRefRoom && SettingsFilter.Matches(FilterText, "Ref room loot multiplier"));
     }
 
+#if SPT_5_0
     private static readonly TarcoinPresetConfig tarcoinDefaults = new();
 
     private int MapTarcoinLimit(string mapId)
@@ -155,6 +160,7 @@
     {
         return preset.Tarcoins.MapLimits.TryGetValue(mapId, out var limit) ? limit : MapTarcoinLimit(mapId);
     }
+#endif
 
     protected override void OnInitialized()
     {

@@ -87,9 +87,22 @@
                   Steps="0.01"
                   DefaultValue="0.45d"/>
                   }
+
+                @{
+#if SPT_4_1
+                <ConfigSwitch Key="General.KeepFullScavRaidLoot"
+                  Label="Full loot in late scav raids"
+                  Tooltip="Stops SPT from reducing loot in scav raids that start part way through"
+                  @bind-Value="configService.EditablePresetHolder.presetConfig.General.KeepFullScavRaidLoot"
+                  OriginalValue="configService.LotsofLootPresetConfig.General.KeepFullScavRaidLoot"
+                  DefaultValue="false"/>
+#endif
+                }
             </MudGrid>
         </MudPaper>
 
+        @{
+#if SPT_5_0
         <MudPaper Elevation="0" Class="lotsofloot-section spt-panel pa-4">
             <MudText Typo="Typo.h6">TarCoins</MudText>
             <MudText Typo="Typo.body2" Class="lotsofloot-option-description">
@@ -193,6 +206,8 @@
                 }
             </MudGrid>
         </MudPaper>
+#endif
+        }
 
         <MudPaper Elevation="0" Class="lotsofloot-section spt-panel pa-4">
             <MudText Typo="Typo.h6">Mod</MudText>
@@ -222,8 +237,10 @@
                 { "64d4b23dc1b37504b41ac2b6", 1000000 }
     };
 
+#if SPT_5_0
     private static readonly TarcoinPresetConfig tarcoinDefaults = new();
 
+#endif
     protected override void OnInitialized()
     {
         configService.EditablePresetHolderChanged += OnHolderChanged;

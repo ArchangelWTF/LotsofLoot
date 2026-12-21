@@ -46,6 +46,8 @@ public sealed class LotsofLootPresetConfig
     /// </summary>
     public required Dictionary<MongoId, double> Containers { get; set; }
 
+#if SPT_5_0
     // Optional so presets saved before TarCoin spawns existed load with them off
     public TarcoinPresetConfig Tarcoins { get; set; } = new();
+#endif
 }

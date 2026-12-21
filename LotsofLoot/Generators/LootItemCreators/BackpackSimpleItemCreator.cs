@@ -138,11 +138,13 @@ public class BackpackSimpleItemCreator(
 
         var preset = configService.LotsofLootPresetConfig;
         HashSet<MongoId> configBlacklist = [.. preset.LootinLooseContainer.Blacklist.GetValueOrDefault(tpl) ?? []];
-        // TarCoins are an account balance, they only spawn through the preset's TarCoin settings
         var candidates = whitelist
             .Where(itemTpl =>
-                itemTpl != ItemTpl.MONEY_TARCOIN
-                && !configBlacklist.Contains(itemTpl)
+#if SPT_5_0
+                // TarCoins are an account balance, they only spawn through the preset's TarCoin settings
+                itemTpl != ItemTpl.MONEY_TARCOIN &&
+#endif
+                !configBlacklist.Contains(itemTpl)
                 && !itemHelper.IsOfBaseclass(itemTpl, BaseClasses.BUILT_IN_INSERTS)
                 && !itemFilterService.IsItemBlacklisted(itemTpl)
                 && !itemFilterService.IsLootableItemBlacklisted(itemTpl)

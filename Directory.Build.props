@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <!-- A Release build makes all of these. Pass -p:SptVersion=4.1 to build only one -->
+    <SptVersions>4.1;5.0</SptVersions>
+    <BuildEverySptVersion Condition="'$(SptVersion)' == '' and '$(Configuration)' == 'Release'">true</BuildEverySptVersion>
+    <!-- Change this to work on the other version in the IDE -->
+    <SptVersion Condition="'$(SptVersion)' == ''">5.0</SptVersion>
+    <DefineConstants>$(DefineConstants);SPT_$(SptVersion.Replace('.', '_'))</DefineConstants>
+    <!-- The versions restore different packages, so they cannot share these folders -->
+    <BaseIntermediateOutputPath>obj/$(SptVersion)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/$(SptVersion)/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

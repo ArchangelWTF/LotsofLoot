@@ -14,7 +14,9 @@ public class LazyLoadHandlerService(
     LocationTable locationTable,
     ConfigService configService,
     LootRoomHelper lootRoomHelper,
+#if SPT_5_0
     TarcoinHelper tarcoinHelper,
+#endif
     LotsOfLootLogger logger
 )
 {
@@ -92,7 +94,9 @@ public class LazyLoadHandlerService(
                 (item, weight) => item.RelativeProbability = (float)weight
             );
 
+#if SPT_5_0
             tarcoinHelper.AddToStaticLoot(location.Base, containerId, lootDetails);
+#endif
         }
 
         sw.Stop();
@@ -115,7 +119,9 @@ public class LazyLoadHandlerService(
 
             lootRoomHelper.AdjustLootRooms(locationId, spawnpoint);
 
+#if SPT_5_0
             tarcoinHelper.AddToLooseSpawnpoint(location.Base, spawnpoint);
+#endif
 
             //Todo: This still needs AddToRustedKeyRoom for streets
         }
