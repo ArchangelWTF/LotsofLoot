@@ -290,7 +290,7 @@
       "543be5e94bdc2df1348b4568": 1
     }
   },
-  //Relative chance multiplier that no items spawn in this container, values: 0 = items everytime, 1 = no change
+  //Relative chance multiplier that no items spawn in this container, values: 0 = items everytime, 1 = no change, higher = empty more often
   "Containers": {
     //Jacket
     "578f8778245977358849a9b5": 1,

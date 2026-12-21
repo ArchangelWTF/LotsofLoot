@@ -68,27 +68,11 @@ public class LazyLoadHandlerService(
                 if (itemDistribution.RelativeProbability == 0)
                 {
                     logger.Warning($"Relative probability is 0? For container {containerId}");
-                    continue;
-                }
-
-                if (!configService.LotsofLootPresetConfig.Containers.TryGetValue(containerId, out double configRelativeProbability))
-                {
-                    continue;
-                }
-
-                //Todo: Does this even work as intended? Check?
-                var adjustedProbability = (float)((itemDistribution.RelativeProbability ?? 0) * configRelativeProbability);
-                itemDistribution.RelativeProbability = configService.LotsofLootPresetConfig.NormalizedStaticLootConfig.IsActive
-                    ? adjustedProbability
-                    : MathF.Round(adjustedProbability);
-                if (logger.IsDebug())
-                {
-                    logger.Debug($"Changed container {containerId} chance to {itemDistribution.RelativeProbability}");
                 }
             }
 
-            // Keep fractional weights when normalizing, including in containers with explicit multipliers.
-            // Containers without an explicit multiplier are included too.
+            ChangeEmptyChance(containerId, lootDetails);
+
             LotsofLootItemHelper.NormalizeLootProbabilities(
                 lootDetails.ItemDistribution,
                 configService.LotsofLootPresetConfig.NormalizedStaticLootConfig,
@@ -105,6 +89,42 @@ public class LazyLoadHandlerService(
 
         sw.Stop();
         logger.Info($"HandleStaticLootLazyLoad finished, took {sw.ElapsedMilliseconds}ms");
+    }
+
+    private void ChangeEmptyChance(MongoId containerId, StaticLootDetails lootDetails)
+    {
+        if (!configService.LotsofLootPresetConfig.Containers.TryGetValue(containerId, out double multiplier))
+        {
+            return;
+        }
+
+        ItemCountDistribution? empty = null;
+        bool canHoldItems = false;
+
+        foreach (ItemCountDistribution itemCount in lootDetails.ItemCountDistribution)
+        {
+            if (itemCount.Count == 0)
+            {
+                empty = itemCount;
+            }
+            else if (itemCount.RelativeProbability > 0)
+            {
+                canHoldItems = true;
+            }
+        }
+
+        // SPT throws when no item count has a chance left, so a container that is always empty stays that way
+        if (empty is null || !canHoldItems)
+        {
+            return;
+        }
+
+        empty.RelativeProbability = (float)((empty.RelativeProbability ?? 0) * Math.Max(multiplier, 0));
+
+        if (logger.IsDebug())
+        {
+            logger.Debug($"Changed the chance of an empty container {containerId} to {empty.RelativeProbability}");
+        }
     }
 
     private void ChangeRelativeProbabilityInContainer(MongoId containerId, StaticLootDetails lootDetails)

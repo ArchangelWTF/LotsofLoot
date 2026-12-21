@@ -49,7 +49,7 @@
 
                     <ConfigMongoIdDictionary Key="Pools.Containers.FillChance"
                                           Label="Container fill chance"
-                                          Tooltip="Relative chance multiplier that no items spawn in this container. 0 means items every time, 1 leaves the container untouched"
+                                          Tooltip="Multiplies the chance that this container is empty. 0 means items every time, 1 leaves the container untouched and higher values leave it empty more often"
                                           @bind-Value="configService.EditablePresetHolder.presetConfig.Containers"
                                           OriginalValue="configService.LotsofLootPresetConfig.Containers"
                                           DefaultValue="DefaultContainers" />
