@@ -1,4 +1,5 @@
-﻿using LotsofLoot.Services;
+﻿using LotsofLoot.OnPresetUpdate;
+using LotsofLoot.Services;
 using LotsofLoot.Utilities;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Helpers;
@@ -9,7 +10,12 @@ using SPTarkov.Server.Core.Models.Eft.Common;
 namespace LotsofLoot.Helpers;
 
 [Injectable]
-public class LootRoomHelper(ConfigService configService, ItemHelper itemHelper, LotsOfLootLogger logger)
+public class LootRoomHelper(
+    ConfigService configService,
+    PoolMultipliers poolMultipliers,
+    ItemHelper itemHelper,
+    LotsOfLootLogger logger
+)
 {
     public void AdjustLootRooms(string locationId, Spawnpoint spawnpoint)
     {
@@ -48,7 +54,7 @@ public class LootRoomHelper(ConfigService configService, ItemHelper itemHelper, 
         foreach ((MongoId templateId, double extraProbability) in preset.MarkedRoomConfig.ExtraItems)
         {
             // The pool multipliers already ran, so the extras need them too. Otherwise an item set to 0 still spawns in the marked room.
-            double relativeProbability = extraProbability * preset.ChangeRelativeProbabilityInPool.GetValueOrDefault(templateId, 1);
+            double relativeProbability = extraProbability * poolMultipliers.RelativeProbability.GetValueOrDefault(templateId, 1);
             if (!double.IsFinite(relativeProbability) || relativeProbability <= 0)
             {
                 continue;

@@ -11,6 +11,7 @@ namespace LotsofLoot.Services;
 public sealed class LocaleCacheService(LocaleService localeService, TemplateTable templateTable)
 {
     private readonly Dictionary<MongoId, string> _itemLocaleCache = [];
+    private readonly List<MongoId> _itemIds = [];
     private readonly Dictionary<MongoId, string> _itemgroupLocaleCache = new()
     {
         { BaseClasses.AMMO, "Ammo group" },
@@ -140,6 +141,11 @@ public sealed class LocaleCacheService(LocaleService localeService, TemplateTabl
 
         foreach ((MongoId itemId, TemplateItem item) in templateTable.Items)
         {
+            if (item.Type != "Node")
+            {
+                _itemIds.Add(itemId);
+            }
+
             var localeId = $"{itemId} Name";
 
             if (localeDb.TryGetValue(localeId, out var locale))
@@ -158,7 +164,27 @@ public sealed class LocaleCacheService(LocaleService localeService, TemplateTabl
 
     public IEnumerable<MongoId> FetchCacheKeys()
     {
-        return _itemLocaleCache.Keys;
+        return _itemIds;
+    }
+
+    /// <summary>
+    ///     Check whether an id belongs to a group of items instead of a single item
+    /// </summary>
+    /// <param name="id">Item or group id</param>
+    /// <returns>True for a group</returns>
+    public bool IsItemGroup(MongoId id)
+    {
+        return IsNamedItemGroup(id) || (templateTable.Items.TryGetValue(id, out var item) && item.Type == "Node");
+    }
+
+    /// <summary>
+    ///     Check whether an id is one of the groups the settings pages offer
+    /// </summary>
+    /// <param name="id">Item or group id</param>
+    /// <returns>True for a group with its own name in this service</returns>
+    public bool IsNamedItemGroup(MongoId id)
+    {
+        return _itemgroupLocaleCache.ContainsKey(id);
     }
 
     public IEnumerable<MongoId> FetchItemGroupCacheKeys()

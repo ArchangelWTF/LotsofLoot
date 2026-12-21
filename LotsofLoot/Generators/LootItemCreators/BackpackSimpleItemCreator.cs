@@ -1,5 +1,6 @@
 ﻿using LotsofLoot.Helpers;
 using LotsofLoot.Models.Preset;
+using LotsofLoot.OnPresetUpdate;
 using LotsofLoot.Services;
 using LotsofLoot.Utilities;
 using SPTarkov.DI.Annotations;
@@ -22,6 +23,7 @@ namespace LotsofLoot.Generators.LootItemCreators;
 [Injectable]
 public class BackpackSimpleItemCreator(
     ConfigService configService,
+    PoolMultipliers poolMultipliers,
     TemplateTable templateTable,
     ItemFilterService itemFilterService,
     ItemHelper itemHelper,
@@ -158,7 +160,7 @@ public class BackpackSimpleItemCreator(
         var itemArray = LotsofLootItemHelper.CreateLooseContainerLootPool(
             candidates,
             templateTable.Prices,
-            preset.ChangeRelativeProbabilityInPool,
+            poolMultipliers.RelativeProbability,
             preset.General.ItemWeights,
             cloner
         );

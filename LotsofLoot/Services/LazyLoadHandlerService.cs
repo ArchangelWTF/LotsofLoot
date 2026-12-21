@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using LotsofLoot.Helpers;
+using LotsofLoot.OnPresetUpdate;
 using LotsofLoot.Utilities;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
@@ -14,6 +15,7 @@ public class LazyLoadHandlerService(
     LocationTable locationTable,
     ConfigService configService,
     LootRoomHelper lootRoomHelper,
+    PoolMultipliers poolMultipliers,
 #if SPT_5_0
     TarcoinHelper tarcoinHelper,
 #endif
@@ -141,7 +143,7 @@ public class LazyLoadHandlerService(
             (item, weight) => item.RelativeProbability = weight
         );
 
-        var config = configService.LotsofLootPresetConfig.ChangeRelativeProbabilityInPool;
+        var config = poolMultipliers.RelativeProbability;
 
         if (config.Count == 0)
         {
@@ -196,27 +198,47 @@ public class LazyLoadHandlerService(
 
     private void ChangeProbabilityOfPool(string locationId, Spawnpoint spawnpoint)
     {
+        if (spawnpoint.Probability is null || !TryGetPoolMultiplier(spawnpoint, out double probabilityMultiplier))
+        {
+            return;
+        }
+
+        spawnpoint.Probability = Math.Min(spawnpoint.Probability.Value * probabilityMultiplier, 1);
+
+        if (logger.IsDebug())
+        {
+            logger.Debug($"{locationId}, Pool:{spawnpoint.Template!.Id}, Chance:{spawnpoint.Probability}");
+        }
+    }
+
+    private bool TryGetPoolMultiplier(Spawnpoint spawnpoint, out double multiplier)
+    {
+        multiplier = 1;
+
+        if (poolMultipliers.PoolProbability.Count == 0)
+        {
+            return false;
+        }
+
+        // A listed item decides for the whole pool before any group does
+        var listedItems = configService.LotsofLootPresetConfig.ChangeProbabilityOfPool;
         foreach (var item in spawnpoint.Template?.Items ?? [])
         {
-            if (configService.LotsofLootPresetConfig.ChangeProbabilityOfPool.TryGetValue(item.Template, out double probabilityMultiplier))
+            if (listedItems.TryGetValue(item.Template, out multiplier))
             {
-                if (spawnpoint.Probability is null)
-                {
-                    continue;
-                }
-
-                var spawnpointProbability = spawnpoint.Probability ?? 0;
-
-                spawnpoint.Probability = Math.Min(spawnpointProbability * probabilityMultiplier, 1);
-
-                if (logger.IsDebug())
-                {
-                    logger.Debug($"{locationId}, Pool:{spawnpoint.Template!.Id}, Chance:{spawnpoint.Probability}");
-                }
-
-                // Only apply once per pool
-                break;
+                return true;
             }
         }
+
+        foreach (var item in spawnpoint.Template?.Items ?? [])
+        {
+            // Parts and cartridges have no key. Counting them would let the ammo group match every loaded magazine
+            if (item.ComposedKey is not null && poolMultipliers.PoolProbability.TryGetValue(item.Template, out multiplier))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

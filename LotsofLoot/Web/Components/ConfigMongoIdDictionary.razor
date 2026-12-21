@@ -2,7 +2,7 @@
 @inject ConfigService configService
 @inject LocaleCacheService localeCacheService
 
-@* Editor for any Dictionary<MongoId, double> in the preset. The keys are items or item groups. Long
+@* Editor for any Dictionary<MongoId, double> in the preset. The keys are items, item groups or both. Long
    dictionaries get virtualized, because Containers alone is 31 entries. *@
 
 @if (MatchesFilter)
@@ -57,8 +57,15 @@
                                  ResetValueOnEmptyText="false"
                                  CoerceValue="true"
                                  Strict="false"
-                                 CoerceText="false" />
-                <span class="lotsofloot-dict-id">@(IsValidNewKey ? newKey : string.Empty)</span>
+                                 CoerceText="false">
+                    <ItemTemplate Context="id">@RenderOption(id)</ItemTemplate>
+                </MudAutocomplete>
+                <span class="lotsofloot-dict-id">
+                    @if (IsValidNewKey)
+                    {
+                        @RenderId(newKey)
+                    }
+                </span>
                 <MudNumericField T="double" HideSpinButtons="true" @bind-Value="newValue" Variant="Variant.Outlined" Margin="Margin.Dense" />
                 <button type="button" class="lotsofloot-btn lotsofloot-btn-accent" disabled="@(!IsValidNewKey)" @onclick="AddItem">Add</button>
             </div>
@@ -71,6 +78,7 @@
     {
         Items,
         ItemGroups,
+        ItemsAndGroups,
     }
 
     [Parameter] public required string Key { get; set; }
@@ -103,16 +111,36 @@
     private string EntityLabel => Source switch
     {
         LocaleSource.ItemGroups => "Group",
+        LocaleSource.ItemsAndGroups => "Item or group",
         _ => "Item",
     };
 
     private string EntityNoun => Source switch
     {
         LocaleSource.ItemGroups => "a group",
+        LocaleSource.ItemsAndGroups => "an item or group",
         _ => "an item",
     };
 
-    private string Summary => $"{Value.Count} {EntityLabel.ToLowerInvariant()}{(Value.Count == 1 ? string.Empty : "s")}";
+    private string Summary
+    {
+        get
+        {
+            var noun = Source switch
+            {
+                LocaleSource.ItemGroups => "group",
+                LocaleSource.ItemsAndGroups => "entry",
+                _ => "item",
+            };
+
+            if (Value.Count == 1)
+            {
+                return $"1 {noun}";
+            }
+
+            return noun == "entry" ? $"{Value.Count} entries" : $"{Value.Count} {noun}s";
+        }
+    }
 
     private List<KeyValuePair<MongoId, double>> Rows => [.. Value];
     private bool ShouldVirtualize => Value.Count > VirtualizeThreshold;
@@ -134,8 +162,10 @@
                              ResetValueOnEmptyText="false"
                              CoerceValue="true"
                              Strict="false"
-                             CoerceText="false" />
-            <span class="lotsofloot-dict-id" title="@row.Key.ToString()">@row.Key.ToString()</span>
+                             CoerceText="false">
+                <ItemTemplate Context="id">@RenderOption(id)</ItemTemplate>
+            </MudAutocomplete>
+            <span class="lotsofloot-dict-id" title="@row.Key.ToString()">@RenderId(row.Key)</span>
             <MudNumericField T="double"
                              HideSpinButtons="true"
                              Value="@row.Value"
@@ -147,6 +177,24 @@
                            Size="Size.Small"
                            Title="Remove"
                            OnClick="@(() => RemoveItem(row.Key))" />
+        </div>;
+
+    private RenderFragment RenderId(string id) =>
+        @<text>
+            @if (IsGroupInMixedList(id))
+            {
+                <span class="lotsofloot-group-tag">Group</span>
+            }
+            @id
+        </text>;
+
+    private RenderFragment RenderOption(string id) =>
+        @<div class="lotsofloot-search-option">
+            <span>@FetchName(id)</span>
+            @if (IsGroupInMixedList(id))
+            {
+                <span class="lotsofloot-group-tag">Group</span>
+            }
         </div>;
 
     protected override void OnInitialized()
@@ -167,12 +215,28 @@
 
     private string FetchName(string id)
     {
-        return Source == LocaleSource.ItemGroups ? localeCacheService.FetchItemGroupLocale(id) : localeCacheService.FetchLocale(id);
+        return Source switch
+        {
+            LocaleSource.ItemGroups => localeCacheService.FetchItemGroupLocale(id),
+            LocaleSource.ItemsAndGroups when localeCacheService.IsNamedItemGroup(id) => localeCacheService.FetchItemGroupLocale(id),
+            _ => localeCacheService.FetchLocale(id),
+        };
+    }
+
+    private bool IsGroupInMixedList(string id)
+    {
+        return Source == LocaleSource.ItemsAndGroups && localeCacheService.IsItemGroup(id);
     }
 
     private IEnumerable<MongoId> FetchKeys()
     {
-        return Source == LocaleSource.ItemGroups ? localeCacheService.FetchItemGroupCacheKeys() : localeCacheService.FetchCacheKeys();
+        // The search shows ten results, so groups go first to keep them from being cut off
+        return Source switch
+        {
+            LocaleSource.ItemGroups => localeCacheService.FetchItemGroupCacheKeys(),
+            LocaleSource.ItemsAndGroups => [.. localeCacheService.FetchItemGroupCacheKeys(), .. localeCacheService.FetchCacheKeys()],
+            _ => localeCacheService.FetchCacheKeys(),
+        };
     }
 
     private bool IsItemChanged(MongoId key)

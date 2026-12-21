@@ -9,7 +9,7 @@
 <PageTitle>Pool settings - Lots of Loot Redux</PageTitle>
 
 <LotsofLootLayout>
-    <p class="lotsofloot-lead">Make items more or less likely in loose loot pools, and change how often static containers hold loot.</p>
+    <p class="lotsofloot-lead">Make items or whole groups more or less likely in loose loot pools, and change how often static containers hold loot.</p>
 
 
     <SettingsFilterBar Placeholder="Filter settings...">
@@ -17,16 +17,16 @@
             <MudExpansionPanel @bind-Expanded="poolsExpanded">
                 <TitleContent><PanelTitle Text="Loose loot pools" KeyPrefix="Pools.LooseLoot." /></TitleContent>
                 <ChildContent>
-                    <ConfigMongoIdDictionary Key="Pools.LooseLoot.ChangeRelativeProbabilityInPool"
+                    <ConfigMongoIdDictionary Source="ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups" Key="Pools.LooseLoot.ChangeRelativeProbabilityInPool"
                                           Label="Relative probability in pool"
-                                          Tooltip="Multiplies an item's relative probability in loose loot pools and inside loose containers and backpacks. 0 excludes the item from these pools. Applies to container contents even when item weights are disabled"
+                                          Tooltip="Multiplies how likely an item is to be picked from its loose loot pool, loose container or backpack. 0 excludes it. A group sets the value for every item in it. An item's own value comes before its group, and a smaller group comes before a bigger one. Container contents use this even when item weights are disabled"
                                           @bind-Value="configService.EditablePresetHolder.presetConfig.ChangeRelativeProbabilityInPool"
                                           OriginalValue="configService.LotsofLootPresetConfig.ChangeRelativeProbabilityInPool"
                                           DefaultValue="DefaultRelativeProbabilityInPool" />
 
-                    <ConfigMongoIdDictionary Key="Pools.LooseLoot.ChangeProbabilityOfPool"
+                    <ConfigMongoIdDictionary Source="ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups" Key="Pools.LooseLoot.ChangeProbabilityOfPool"
                                           Label="Probability of pool"
-                                          Tooltip="Multiplies the chance that the spawnpoint pool containing this item is rolled at all"
+                                          Tooltip="Multiplies the chance that a loose loot spot with this item spawns anything. A group counts for every spot with an item of that group. An item's own value comes before its group"
                                           @bind-Value="configService.EditablePresetHolder.presetConfig.ChangeProbabilityOfPool"
                                           OriginalValue="configService.LotsofLootPresetConfig.ChangeProbabilityOfPool"
                                           DefaultValue="DefaultProbabilityOfPool" />

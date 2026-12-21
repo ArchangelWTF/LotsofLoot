@@ -263,6 +263,7 @@ body:has(.spt-home-button-container) .lotsofloot-header {
 }
 
 .lotsofloot-tag,
+.lotsofloot-group-tag,
 .lotsofloot-changed-count {
     flex: 0 0 auto;
     display: inline-flex;
@@ -279,6 +280,12 @@ body:has(.spt-home-button-container) .lotsofloot-header {
 .lotsofloot-tag-good {
     background: #0f2a1a;
     color: #86efac;
+}
+
+/* The search results render outside the page, so this cannot use the page's own variables */
+.lotsofloot-group-tag {
+    background: #221d0a;
+    color: #facc15;
 }
 
 .lotsofloot-changed-count {
@@ -469,6 +476,13 @@ body:has(.spt-home-button-container) .lotsofloot-header {
     font-family: var(--lotsofloot-mono);
     font-size: 12px;
     white-space: nowrap;
+}
+
+.lotsofloot-search-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .lotsofloot-page .lotsofloot-remove {

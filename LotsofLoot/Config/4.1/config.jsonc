@@ -253,11 +253,15 @@
   },
   //Multiplies an item's relative probability in loose loot pools and loose container/backpack contents. 0 excludes it.
   //Container contents use this multiplier even when ItemWeights is false.
+  //The parent ID of an item group works too and sets the value for every item in it.
+  //An item's own value comes before its group, and a smaller group comes before a bigger one.
+  //For example "5422acb9af1c889c16000029": 0.5 makes every weapon half as likely.
   "ChangeRelativeProbabilityInPool": {
     //Graphics card
     "57347ca924597744596b4e71": 2
   },
   //Multiplies the spawnchance of every pool with the specified item in it, Value: 0 - 1
+  //The parent ID of an item group works too. An item's own value comes before its group.
   "ChangeProbabilityOfPool": {
     //LEDX Skin Transilluminator
     "5c0530ee86f774697952d952": 1
