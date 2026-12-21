@@ -1,0 +1,263 @@
+@inject LocaleCacheService localeCacheService
+
+@* Table of items or item groups with a number for each. Changes go straight into Value. Long tables get
+   virtualized, because Containers alone is 31 entries. *@
+
+<div class="lotsofloot-dict">
+    <div class="lotsofloot-dict-head">
+        <span>@EntityLabel</span>
+        <span>Id</span>
+        <span>Value</span>
+        <span></span>
+    </div>
+
+    <div class="@(ShouldVirtualize ? "lotsofloot-dict-body lotsofloot-dict-body-scroll" : "lotsofloot-dict-body")">
+        @if (ShouldVirtualize)
+        {
+            <Virtualize Items="Rows" Context="row" ItemSize="45" OverscanCount="8">
+                @RenderRow(row)
+            </Virtualize>
+        }
+        else
+        {
+            foreach (var row in Rows)
+            {
+                @RenderRow(row)
+            }
+        }
+    </div>
+
+    <div class="lotsofloot-dict-row lotsofloot-dict-row-new">
+        <MudAutocomplete T="string"
+                         PopoverClass="lotsofloot-popover"
+                         Placeholder="@($"Add {EntityNoun}...")"
+                         Value="@newKey"
+                         ValueChanged="@(value => newKey = value)"
+                         SearchFunc="@SearchLocaleKeys"
+                         ToStringFunc="@FetchName"
+                         Variant="Variant.Outlined"
+                         Margin="Margin.Dense"
+                         MinCharacters="1"
+                         DebounceInterval="300"
+                         ResetValueOnEmptyText="false"
+                         CoerceValue="true"
+                         Strict="false"
+                         CoerceText="false">
+            <ItemTemplate Context="id">@RenderOption(id)</ItemTemplate>
+        </MudAutocomplete>
+        <span class="lotsofloot-dict-id">
+            @if (IsValidNewKey)
+            {
+                @RenderId(newKey)
+            }
+        </span>
+        <MudNumericField T="double" HideSpinButtons="true" @bind-Value="newValue" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <button type="button" class="lotsofloot-btn lotsofloot-btn-accent" disabled="@(!IsValidNewKey)" @onclick="AddItem">Add</button>
+    </div>
+</div>
+
+@code {
+    /// <summary>What the list holds. Decides what the search finds and what a row is called</summary>
+    [Parameter] public ConfigMongoIdDictionary.LocaleSource Source { get; set; }
+
+    [Parameter, EditorRequired] public required Dictionary<MongoId, double> Value { get; set; }
+    [Parameter, EditorRequired] public required IReadOnlyDictionary<MongoId, double> OriginalValue { get; set; }
+
+    /// <summary>Number the row for a new item starts with</summary>
+    [Parameter] public double StartValue { get; set; }
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>Past this many rows the list gets its own scroll area rather than growing the page</summary>
+    private const int VirtualizeThreshold = 12;
+
+    private string newKey = string.Empty;
+    private double newValue;
+
+    private string EntityLabel => Source switch
+    {
+        ConfigMongoIdDictionary.LocaleSource.ItemGroups => "Group",
+        ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups => "Item or group",
+        _ => "Item",
+    };
+
+    private string EntityNoun => Source switch
+    {
+        ConfigMongoIdDictionary.LocaleSource.ItemGroups => "a group",
+        ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups => "an item or group",
+        _ => "an item",
+    };
+
+    private List<KeyValuePair<MongoId, double>> Rows => [.. Value];
+    private bool ShouldVirtualize => Value.Count > VirtualizeThreshold;
+    private bool IsValidNewKey => MongoId.IsValidMongoId(newKey) && !Value.ContainsKey(new MongoId(newKey));
+
+    private RenderFragment RenderRow(KeyValuePair<MongoId, double> row) =>
+        @<div class="@(IsItemChanged(row.Key) ? "lotsofloot-dict-row lotsofloot-dict-row-changed" : "lotsofloot-dict-row")">
+            <MudAutocomplete T="string"
+                             PopoverClass="lotsofloot-popover"
+                             Value="@row.Key"
+                             ValueChanged="@(newKeyValue => OnKeyChanged(row.Key, newKeyValue))"
+                             SearchFunc="@SearchLocaleKeys"
+                             ToStringFunc="@FetchName"
+                             Variant="Variant.Outlined"
+                             Margin="Margin.Dense"
+                             MinCharacters="1"
+                             DebounceInterval="300"
+                             ResetValueOnEmptyText="false"
+                             CoerceValue="true"
+                             Strict="false"
+                             CoerceText="false">
+                <ItemTemplate Context="id">@RenderOption(id)</ItemTemplate>
+            </MudAutocomplete>
+            <span class="lotsofloot-dict-id" title="@row.Key.ToString()">@RenderId(row.Key)</span>
+            <MudNumericField T="double"
+                             HideSpinButtons="true"
+                             Value="@row.Value"
+                             ValueChanged="@(newVal => OnValueChanged(row.Key, newVal))"
+                             Variant="Variant.Outlined"
+                             Margin="Margin.Dense" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                           Class="lotsofloot-remove"
+                           Size="Size.Small"
+                           Title="Remove"
+                           OnClick="@(() => RemoveItem(row.Key))" />
+        </div>;
+
+    private RenderFragment RenderId(string id) =>
+        @<text>
+            @if (IsGroupInMixedList(id))
+            {
+                <span class="lotsofloot-group-tag">Group</span>
+            }
+            @id
+        </text>;
+
+    private RenderFragment RenderOption(string id) =>
+        @<div class="lotsofloot-search-option">
+            <span>@FetchName(id)</span>
+            @if (IsGroupInMixedList(id))
+            {
+                <span class="lotsofloot-group-tag">Group</span>
+            }
+        </div>;
+
+    protected override void OnInitialized()
+    {
+        newValue = StartValue;
+    }
+
+    /// <summary>Check whether two tables hold the same items with the same numbers</summary>
+    public static bool AreEqual(IReadOnlyDictionary<MongoId, double> first, IReadOnlyDictionary<MongoId, double> second)
+    {
+        if (first.Count != second.Count)
+        {
+            return false;
+        }
+
+        foreach (var (key, value) in first)
+        {
+            if (!second.TryGetValue(key, out var other) || other != value)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private string FetchName(string id)
+    {
+        return Source switch
+        {
+            ConfigMongoIdDictionary.LocaleSource.ItemGroups => localeCacheService.FetchItemGroupLocale(id),
+            ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups when localeCacheService.IsNamedItemGroup(id) =>
+                localeCacheService.FetchItemGroupLocale(id),
+            _ => localeCacheService.FetchLocale(id),
+        };
+    }
+
+    private bool IsGroupInMixedList(string id)
+    {
+        return Source == ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups && localeCacheService.IsItemGroup(id);
+    }
+
+    private IEnumerable<MongoId> FetchKeys()
+    {
+        // The search shows ten results, so groups go first to keep them from being cut off
+        return Source switch
+        {
+            ConfigMongoIdDictionary.LocaleSource.ItemGroups => localeCacheService.FetchItemGroupCacheKeys(),
+            ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups =>
+                [.. localeCacheService.FetchItemGroupCacheKeys(), .. localeCacheService.FetchCacheKeys()],
+            _ => localeCacheService.FetchCacheKeys(),
+        };
+    }
+
+    private bool IsItemChanged(MongoId key)
+    {
+        return !OriginalValue.TryGetValue(key, out var original) || Value[key] != original;
+    }
+
+    private async Task OnKeyChanged(MongoId oldKey, string newKeyValue)
+    {
+        if (!MongoId.IsValidMongoId(newKeyValue))
+        {
+            return;
+        }
+
+        var newMongoId = new MongoId(newKeyValue);
+        if (Value.ContainsKey(newMongoId))
+        {
+            return;
+        }
+
+        var value = Value[oldKey];
+        Value.Remove(oldKey);
+        Value[newMongoId] = value;
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task OnValueChanged(MongoId key, double newVal)
+    {
+        Value[key] = newVal;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task AddItem()
+    {
+        if (!IsValidNewKey)
+        {
+            return;
+        }
+
+        Value[new MongoId(newKey)] = newValue;
+        newKey = string.Empty;
+        newValue = StartValue;
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task RemoveItem(MongoId key)
+    {
+        Value.Remove(key);
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task<IEnumerable<string>> SearchLocaleKeys(string value, CancellationToken cts)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return [];
+        }
+
+        await Task.Delay(5, cts);
+
+        return FetchKeys()
+            .Where(key => FetchName(key).Contains(value, StringComparison.InvariantCultureIgnoreCase))
+            .Where(key => !Value.ContainsKey(key))
+            .Select(key => key.ToString())
+            .ToList();
+    }
+}

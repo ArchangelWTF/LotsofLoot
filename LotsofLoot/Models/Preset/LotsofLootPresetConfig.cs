@@ -42,6 +42,12 @@ public sealed class LotsofLootPresetConfig
     public required Dictionary<MongoId, double> ChangeProbabilityOfPool { get; set; }
 
     /// <summary>
+    /// Multiplies an item's relative probability in one kind of static container, keyed by container and then by item or
+    /// item group. Zero excludes it. Optional so presets without it keep loading.
+    /// </summary>
+    public Dictionary<MongoId, Dictionary<MongoId, double>> ChangeRelativeProbabilityInContainers { get; set; } = [];
+
+    /// <summary>
     /// Relative chance multiplier that no items spawn in this container, values: 0 = items every time, 1 = no change
     /// </summary>
     public required Dictionary<MongoId, double> Containers { get; set; }

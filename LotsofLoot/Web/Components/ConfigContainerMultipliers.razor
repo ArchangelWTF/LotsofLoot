@@ -1,0 +1,148 @@
+@implements IDisposable
+@inject ConfigService configService
+@inject LocaleCacheService localeCacheService
+
+@if (MatchesFilter)
+{
+    <section class="lotsofloot-collection">
+        <CollectionHeader Label="@Label"
+                          Description="@Tooltip"
+                          Summary="@($"{Value.Count} container{(Value.Count == 1 ? string.Empty : "s")}")"
+                          IsChanged="@(!AreEqual(Value, OriginalValue))"
+                          IsDefault="@AreEqual(Value, DefaultValue)"
+                          OnUndo="Undo"
+                          OnReset="SetDefault" />
+
+        <ContainerSplit Containers="Value.Keys"
+                        SearchKeys="localeCacheService.FetchStaticContainerKeys()"
+                        CountItems="@(container => Value[container].Count)"
+                        Describe="@(count => count == 1 ? "1 entry" : $"{count} entries")"
+                        IsChanged="IsContainerChanged"
+                        EmptyText="Add a container to change how likely its items are."
+                        OnAdd="AddContainer"
+                        OnRemove="RemoveContainer">
+            <MultiplierTable @key="context"
+                             Source="ConfigMongoIdDictionary.LocaleSource.ItemsAndGroups"
+                             Value="Value[context]"
+                             OriginalValue="@(OriginalValue.GetValueOrDefault(context) ?? [])"
+                             StartValue="1"
+                             OnChanged="NotifyChange" />
+        </ContainerSplit>
+    </section>
+}
+
+@code {
+    [Parameter] public required string Key { get; set; }
+    [Parameter] public required string Label { get; set; }
+    [Parameter] public string? Tooltip { get; set; }
+
+    [Parameter] public required Dictionary<MongoId, Dictionary<MongoId, double>> Value { get; set; }
+    [Parameter] public EventCallback<Dictionary<MongoId, Dictionary<MongoId, double>>> ValueChanged { get; set; }
+
+    [Parameter] public required Dictionary<MongoId, Dictionary<MongoId, double>> OriginalValue { get; set; }
+    [Parameter] public required Dictionary<MongoId, Dictionary<MongoId, double>> DefaultValue { get; set; }
+
+    [CascadingParameter(Name = SettingsFilter.CascadeName)] private string? FilterText { get; set; }
+
+    private bool MatchesFilter => SettingsFilter.Matches(FilterText, Label, Key, Tooltip);
+
+    protected override void OnInitialized()
+    {
+        configService.EditablePresetHolderChanged += OnHolderChanged;
+    }
+
+    public void Dispose()
+    {
+        configService.EditablePresetHolderChanged -= OnHolderChanged;
+    }
+
+    private void OnHolderChanged()
+    {
+        // We have to invoke a refresh here to make sure the state of the UI is still correct
+        InvokeAsync(StateHasChanged);
+    }
+
+    private bool IsContainerChanged(MongoId container)
+    {
+        return !OriginalValue.TryGetValue(container, out var original) || !MultiplierTable.AreEqual(Value[container], original);
+    }
+
+    private async Task AddContainer(MongoId container)
+    {
+        Value[container] = [];
+        await NotifyChange();
+    }
+
+    private async Task RemoveContainer(MongoId container)
+    {
+        Value.Remove(container);
+        await NotifyChange();
+    }
+
+    private async Task Undo()
+    {
+        Value = Clone(OriginalValue);
+        await NotifyChange();
+    }
+
+    private async Task SetDefault()
+    {
+        Value = Clone(DefaultValue);
+        await NotifyChange();
+    }
+
+    private async Task NotifyChange()
+    {
+        if (configService.EditablePresetHolder is null)
+        {
+            return;
+        }
+
+        if (ValueChanged.HasDelegate)
+        {
+            await ValueChanged.InvokeAsync(Value);
+        }
+
+        if (AreEqual(Value, OriginalValue))
+        {
+            configService.EditablePresetHolder.RemovePendingChange(Key);
+        }
+        else
+        {
+            configService.EditablePresetHolder.AddPendingChange(Key, Label, Undo);
+        }
+    }
+
+    private static Dictionary<MongoId, Dictionary<MongoId, double>> Clone(Dictionary<MongoId, Dictionary<MongoId, double>> source)
+    {
+        Dictionary<MongoId, Dictionary<MongoId, double>> clone = [];
+
+        foreach (var (container, multipliers) in source)
+        {
+            clone[container] = new Dictionary<MongoId, double>(multipliers);
+        }
+
+        return clone;
+    }
+
+    private static bool AreEqual(
+        Dictionary<MongoId, Dictionary<MongoId, double>> first,
+        Dictionary<MongoId, Dictionary<MongoId, double>> second
+    )
+    {
+        if (first.Count != second.Count)
+        {
+            return false;
+        }
+
+        foreach (var (container, multipliers) in first)
+        {
+            if (!second.TryGetValue(container, out var other) || !MultiplierTable.AreEqual(multipliers, other))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}

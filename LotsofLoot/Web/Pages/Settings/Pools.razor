@@ -40,6 +40,13 @@
             <MudExpansionPanel @bind-Expanded="containersExpanded">
                 <TitleContent><PanelTitle Text="Static containers" KeyPrefix="Pools.Containers." /></TitleContent>
                 <ChildContent>
+                    <ConfigContainerMultipliers Key="Pools.Containers.ItemChance"
+                                          Label="Relative probability in containers"
+                                          Tooltip="Multiplies how likely an item is to be picked when one kind of container gets filled, such as keys in jackets and drawers. 1 changes nothing, 1.5 is slightly more and 0 excludes it. A group sets the value for every item in it. An item's own value comes before its group, and a smaller group comes before a bigger one"
+                                          @bind-Value="configService.EditablePresetHolder.presetConfig.ChangeRelativeProbabilityInContainers"
+                                          OriginalValue="configService.LotsofLootPresetConfig.ChangeRelativeProbabilityInContainers"
+                                          DefaultValue="DefaultRelativeProbabilityInContainers" />
+
                     <ConfigMongoIdDictionary Key="Pools.Containers.FillChance"
                                           Label="Container fill chance"
                                           Tooltip="Relative chance multiplier that no items spawn in this container. 0 means items every time, 1 leaves the container untouched"
@@ -70,6 +77,14 @@
     {
         // LEDX Skin Transilluminator
         { "5c0530ee86f774697952d952", 1 }
+    };
+
+    private static readonly Dictionary<MongoId, Dictionary<MongoId, double>> DefaultRelativeProbabilityInContainers = new()
+    {
+        // Jacket, key group
+        { "578f8778245977358849a9b5", new() { { "543be5e94bdc2df1348b4568", 1 } } },
+        // Drawer, key group
+        { "578f87b7245977356274f2cd", new() { { "543be5e94bdc2df1348b4568", 1 } } }
     };
 
     private static readonly Dictionary<MongoId, double> DefaultContainers = new[]

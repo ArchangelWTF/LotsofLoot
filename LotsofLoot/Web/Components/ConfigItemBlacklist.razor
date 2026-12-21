@@ -14,121 +14,52 @@
                           OnUndo="Undo"
                           OnReset="SetDefault" />
 
-        <div class="lotsofloot-blacklist">
-            <div class="lotsofloot-blacklist-side">
-                <ul class="lotsofloot-blacklist-containers">
-                    @foreach (var (container, blocked) in Value)
+        <ContainerSplit Containers="Value.Keys"
+                        SearchKeys="localeCacheService.FetchCacheKeys()"
+                        CountItems="@(container => Value[container].Count)"
+                        Describe="@(count => count == 1 ? "1 blocked item" : $"{count} blocked items")"
+                        IsChanged="IsContainerChanged"
+                        EmptyText="Add a container to block items in it."
+                        OnAdd="AddContainer"
+                        OnRemove="RemoveContainer">
+            <div class="lotsofloot-blacklist-list">
+                <ul class="lotsofloot-blacklist-items">
+                    @foreach (var itemId in Value[context])
                     {
-                        var active = container == Selected;
-                        <li @key="container">
-                            <button type="button"
-                                    class="@(active ? "lotsofloot-blacklist-container lotsofloot-blacklist-container-active" : "lotsofloot-blacklist-container")"
-                                    title="@container.ToString()"
-                                    aria-current="@(active ? "true" : null)"
-                                    @onclick="@(() => selectedContainer = container)">
-                                <span class="lotsofloot-blacklist-name">@localeCacheService.FetchLocale(container)</span>
-                                @if (IsContainerChanged(container))
-                                {
-                                    <span class="lotsofloot-changed-dot" title="Unsaved changes"></span>
-                                }
-                                <span class="lotsofloot-blacklist-count">@blocked.Count</span>
-                            </button>
+                        var itemName = localeCacheService.FetchLocale(itemId);
+                        <li @key="itemId" class="@(IsNewItem(context, itemId) ? "lotsofloot-dict-row-changed" : null)">
+                            <span class="lotsofloot-blacklist-name">@itemName</span>
+                            <span class="lotsofloot-dict-id">@itemId.ToString()</span>
+                            <MudIconButton Icon="@Icons.Material.Filled.Close"
+                                           Class="lotsofloot-remove"
+                                           Size="Size.Small"
+                                           Title="@($"Unblock {itemName}")"
+                                           OnClick="@(() => UnblockItem(context, itemId))" />
                         </li>
                     }
                 </ul>
 
-                @if (isAddingContainer)
-                {
-                    <div class="lotsofloot-blacklist-add">
-                        <MudAutocomplete T="string"
-                                         PopoverClass="lotsofloot-popover"
-                                         Placeholder="Add a container..."
-                                         Value="@string.Empty"
-                                         ValueChanged="AddContainer"
-                                         SearchFunc="@((value, cts) => SearchLocaleKeys(value, Value.Keys, cts))"
-                                         ToStringFunc="@FetchName"
-                                         Variant="Variant.Outlined"
-                                         Margin="Margin.Dense"
-                                         MinCharacters="1"
-                                         DebounceInterval="300"
-                                         ResetValueOnEmptyText="false"
-                                         CoerceValue="true"
-                                         Strict="false"
-                                         CoerceText="false"
-                                         AutoFocus="true" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="Cancel"
-                                       OnClick="@(() => isAddingContainer = false)" />
-                    </div>
-                }
-                else
-                {
-                    <button type="button" class="lotsofloot-btn lotsofloot-btn-small lotsofloot-btn-dashed" @onclick="@(() => isAddingContainer = true)">
-                        + Add a container
-                    </button>
-                }
+                <div class="lotsofloot-blacklist-new">
+                    <MudAutocomplete @key="searchVersion"
+                                     T="string"
+                                     PopoverClass="lotsofloot-popover"
+                                     Placeholder="Block an item..."
+                                     Value="@string.Empty"
+                                     ValueChanged="@(id => BlockItem(context, id))"
+                                     SearchFunc="@((value, cts) => SearchLocaleKeys(value, Value[context], cts))"
+                                     ToStringFunc="@FetchName"
+                                     Variant="Variant.Outlined"
+                                     Margin="Margin.Dense"
+                                     MinCharacters="1"
+                                     DebounceInterval="300"
+                                     ResetValueOnEmptyText="false"
+                                     CoerceValue="true"
+                                     Strict="false"
+                                     CoerceText="false"
+                                     AutoFocus="@(searchVersion > 0)" />
+                </div>
             </div>
-
-            <div class="lotsofloot-blacklist-main">
-                @if (Selected is null)
-                {
-                    <p class="lotsofloot-lead">Add a container to block items in it.</p>
-                }
-                else
-                {
-                    var container = Selected.Value;
-                    var blocked = Value[container];
-                    var containerName = localeCacheService.FetchLocale(container);
-
-                    <div class="lotsofloot-blacklist-head">
-                        <h4 class="lotsofloot-blacklist-title" title="@container.ToString()">@containerName</h4>
-                        <span class="lotsofloot-faint">@blocked.Count blocked item@(blocked.Count == 1 ? string.Empty : "s")</span>
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                       Class="lotsofloot-remove"
-                                       Size="Size.Small"
-                                       Title="@($"Remove {containerName}")"
-                                       OnClick="@(() => RemoveContainer(container))" />
-                    </div>
-
-                    <div class="lotsofloot-blacklist-list">
-                        <ul class="lotsofloot-blacklist-items">
-                            @foreach (var itemId in blocked)
-                            {
-                                var itemName = localeCacheService.FetchLocale(itemId);
-                                <li @key="itemId" class="@(IsNewItem(container, itemId) ? "lotsofloot-dict-row-changed" : null)">
-                                    <span class="lotsofloot-blacklist-name">@itemName</span>
-                                    <span class="lotsofloot-dict-id">@itemId.ToString()</span>
-                                    <MudIconButton Icon="@Icons.Material.Filled.Close"
-                                                   Class="lotsofloot-remove"
-                                                   Size="Size.Small"
-                                                   Title="@($"Unblock {itemName}")"
-                                                   OnClick="@(() => UnblockItem(container, itemId))" />
-                                </li>
-                            }
-                        </ul>
-
-                        <div class="lotsofloot-blacklist-new">
-                            <MudAutocomplete @key="searchVersion"
-                                             T="string"
-                                             PopoverClass="lotsofloot-popover"
-                                             Placeholder="Block an item..."
-                                             Value="@string.Empty"
-                                             ValueChanged="BlockItem"
-                                             SearchFunc="@((value, cts) => SearchLocaleKeys(value, blocked, cts))"
-                                             ToStringFunc="@FetchName"
-                                             Variant="Variant.Outlined"
-                                             Margin="Margin.Dense"
-                                             MinCharacters="1"
-                                             DebounceInterval="300"
-                                             ResetValueOnEmptyText="false"
-                                             CoerceValue="true"
-                                             Strict="false"
-                                             CoerceText="false"
-                                             AutoFocus="@(searchVersion > 0)" />
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
+        </ContainerSplit>
     </section>
 }
 
@@ -148,30 +79,8 @@
 
     private bool MatchesFilter => SettingsFilter.Matches(FilterText, Label, Key, Tooltip);
 
-    private MongoId? selectedContainer;
-    private bool isAddingContainer;
-
     // MudAutocomplete keeps the picked text, so a new version replaces it with an empty one
     private int searchVersion;
-
-    /// <summary>Container shown on the right. Undo and reset can remove the clicked one, then the first one is shown</summary>
-    private MongoId? Selected
-    {
-        get
-        {
-            if (selectedContainer is not null && Value.ContainsKey(selectedContainer.Value))
-            {
-                return selectedContainer;
-            }
-
-            foreach (var container in Value.Keys)
-            {
-                return container;
-            }
-
-            return null;
-        }
-    }
 
     protected override void OnInitialized()
     {
@@ -205,22 +114,10 @@
         return !OriginalValue.TryGetValue(container, out var original) || !original.Contains(itemId);
     }
 
-    private async Task AddContainer(string? id)
+    private async Task AddContainer(MongoId container)
     {
-        // The search box also reports every text that was typed
-        if (id is null || !MongoId.IsValidMongoId(id))
-        {
-            return;
-        }
-
-        var container = new MongoId(id);
-        selectedContainer = container;
-        isAddingContainer = false;
-
-        if (Value.TryAdd(container, []))
-        {
-            await NotifyChange();
-        }
+        Value[container] = [];
+        await NotifyChange();
     }
 
     private async Task RemoveContainer(MongoId container)
@@ -229,14 +126,15 @@
         await NotifyChange();
     }
 
-    private async Task BlockItem(string? id)
+    private async Task BlockItem(MongoId container, string? id)
     {
-        if (Selected is null || id is null || !MongoId.IsValidMongoId(id))
+        // The search box also reports every text that was typed
+        if (id is null || !MongoId.IsValidMongoId(id))
         {
             return;
         }
 
-        var blocked = Value[Selected.Value];
+        var blocked = Value[container];
         var itemId = new MongoId(id);
         searchVersion++;
 

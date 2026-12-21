@@ -12,6 +12,7 @@ public sealed class LocaleCacheService(LocaleService localeService, TemplateTabl
 {
     private readonly Dictionary<MongoId, string> _itemLocaleCache = [];
     private readonly List<MongoId> _itemIds = [];
+    private readonly List<MongoId> _staticContainerIds = [];
     private readonly Dictionary<MongoId, string> _itemgroupLocaleCache = new()
     {
         { BaseClasses.AMMO, "Ammo group" },
@@ -144,6 +145,11 @@ public sealed class LocaleCacheService(LocaleService localeService, TemplateTabl
             if (item.Type != "Node")
             {
                 _itemIds.Add(itemId);
+
+                if (item.Parent == BaseClasses.LOOT_CONTAINER)
+                {
+                    _staticContainerIds.Add(itemId);
+                }
             }
 
             var localeId = $"{itemId} Name";
@@ -165,6 +171,41 @@ public sealed class LocaleCacheService(LocaleService localeService, TemplateTabl
     public IEnumerable<MongoId> FetchCacheKeys()
     {
         return _itemIds;
+    }
+
+    /// <summary>
+    ///     Get the ids of the containers that stand on a map, such as jackets and drawers
+    /// </summary>
+    /// <returns>Container ids</returns>
+    public IReadOnlyCollection<MongoId> FetchStaticContainerKeys()
+    {
+        return _staticContainerIds;
+    }
+
+    /// <summary>
+    ///     Get the internal name of a static container that shares its display name with another one. Maps use several
+    ///     containers called "Jacket"
+    /// </summary>
+    /// <param name="id">Container id</param>
+    /// <returns>Internal name, null when the display name is enough</returns>
+    public string? FetchSharedNameHint(MongoId id)
+    {
+        if (!_staticContainerIds.Contains(id))
+        {
+            return null;
+        }
+
+        string name = FetchLocale(id);
+
+        foreach (MongoId other in _staticContainerIds)
+        {
+            if (other != id && FetchLocale(other) == name)
+            {
+                return templateTable.Items[id].Name;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

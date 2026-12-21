@@ -1,0 +1,183 @@
+@inject LocaleCacheService localeCacheService
+
+@* Layout of the settings that hold items per container. Containers on the left, the picked one on the right. *@
+
+<div class="lotsofloot-blacklist">
+    <div class="lotsofloot-blacklist-side">
+        <ul class="lotsofloot-blacklist-containers">
+            @foreach (var container in Containers)
+            {
+                var active = container == Selected;
+                <li @key="container">
+                    <button type="button"
+                            class="@(active ? "lotsofloot-blacklist-container lotsofloot-blacklist-container-active" : "lotsofloot-blacklist-container")"
+                            title="@container.ToString()"
+                            aria-current="@(active ? "true" : null)"
+                            @onclick="@(() => selectedContainer = container)">
+                        <span class="lotsofloot-blacklist-name">
+                            @localeCacheService.FetchLocale(container)
+                            <span class="lotsofloot-blacklist-hint">@localeCacheService.FetchSharedNameHint(container)</span>
+                        </span>
+                        @if (IsChanged(container))
+                        {
+                            <span class="lotsofloot-changed-dot" title="Unsaved changes"></span>
+                        }
+                        <span class="lotsofloot-blacklist-count">@CountItems(container)</span>
+                    </button>
+                </li>
+            }
+        </ul>
+
+        @if (isAddingContainer)
+        {
+            <div class="lotsofloot-blacklist-add">
+                <MudAutocomplete T="string"
+                                 PopoverClass="lotsofloot-popover"
+                                 Placeholder="Add a container..."
+                                 Value="@string.Empty"
+                                 ValueChanged="AddContainer"
+                                 SearchFunc="@SearchContainers"
+                                 ToStringFunc="@FetchName"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 MinCharacters="1"
+                                 DebounceInterval="300"
+                                 ResetValueOnEmptyText="false"
+                                 CoerceValue="true"
+                                 Strict="false"
+                                 CoerceText="false"
+                                 AutoFocus="true">
+                    <ItemTemplate Context="id">
+                        <div class="lotsofloot-search-option">
+                            <span>@FetchName(id)</span>
+                            <span class="lotsofloot-search-hint">@localeCacheService.FetchSharedNameHint(id)</span>
+                        </div>
+                    </ItemTemplate>
+                </MudAutocomplete>
+                <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="Cancel"
+                               OnClick="@(() => isAddingContainer = false)" />
+            </div>
+        }
+        else
+        {
+            <button type="button" class="lotsofloot-btn lotsofloot-btn-small lotsofloot-btn-dashed" @onclick="@(() => isAddingContainer = true)">
+                + Add a container
+            </button>
+        }
+    </div>
+
+    <div class="lotsofloot-blacklist-main">
+        @if (Selected is null)
+        {
+            <p class="lotsofloot-lead">@EmptyText</p>
+        }
+        else
+        {
+            var container = Selected.Value;
+            var containerName = localeCacheService.FetchLocale(container);
+
+            <div class="lotsofloot-blacklist-head">
+                <h4 class="lotsofloot-blacklist-title" title="@container.ToString()">@containerName</h4>
+                <span class="lotsofloot-faint">@Describe(CountItems(container))</span>
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                               Class="lotsofloot-remove"
+                               Size="Size.Small"
+                               Title="@($"Remove {containerName}")"
+                               OnClick="@(() => OnRemove.InvokeAsync(container))" />
+            </div>
+
+            @ChildContent(container)
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required IReadOnlyCollection<MongoId> Containers { get; set; }
+
+    /// <summary>Containers the search box offers</summary>
+    [Parameter, EditorRequired] public required IEnumerable<MongoId> SearchKeys { get; set; }
+
+    [Parameter, EditorRequired] public required Func<MongoId, int> CountItems { get; set; }
+
+    /// <summary>Text for a number of items, such as "4 blocked items"</summary>
+    [Parameter, EditorRequired] public required Func<int, string> Describe { get; set; }
+
+    [Parameter, EditorRequired] public required Func<MongoId, bool> IsChanged { get; set; }
+
+    /// <summary>Shown while the list has no containers</summary>
+    [Parameter, EditorRequired] public required string EmptyText { get; set; }
+
+    [Parameter] public EventCallback<MongoId> OnAdd { get; set; }
+    [Parameter] public EventCallback<MongoId> OnRemove { get; set; }
+
+    /// <summary>Items of the picked container</summary>
+    [Parameter, EditorRequired] public required RenderFragment<MongoId> ChildContent { get; set; }
+
+    private MongoId? selectedContainer;
+    private bool isAddingContainer;
+
+    /// <summary>Container shown on the right. Undo and reset can remove the clicked one, then the first one is shown</summary>
+    private MongoId? Selected
+    {
+        get
+        {
+            if (selectedContainer is not null && Containers.Contains(selectedContainer.Value))
+            {
+                return selectedContainer;
+            }
+
+            foreach (var container in Containers)
+            {
+                return container;
+            }
+
+            return null;
+        }
+    }
+
+    // The search box asks for the name of its empty value too
+    private string FetchName(string? id)
+    {
+        return string.IsNullOrEmpty(id) ? string.Empty : localeCacheService.FetchLocale(id);
+    }
+
+    private async Task AddContainer(string? id)
+    {
+        // The search box also reports every text that was typed
+        if (id is null || !MongoId.IsValidMongoId(id))
+        {
+            return;
+        }
+
+        var container = new MongoId(id);
+        selectedContainer = container;
+        isAddingContainer = false;
+
+        if (!Containers.Contains(container))
+        {
+            await OnAdd.InvokeAsync(container);
+        }
+    }
+
+    private async Task<IEnumerable<string>> SearchContainers(string value, CancellationToken cts)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return [];
+        }
+
+        await Task.Delay(5, cts);
+
+        List<string> found = [];
+
+        foreach (var key in SearchKeys)
+        {
+            if (!Containers.Contains(key) && FetchName(key).Contains(value, StringComparison.InvariantCultureIgnoreCase))
+            {
+                found.Add(key.ToString());
+            }
+        }
+
+        return found;
+    }
+}

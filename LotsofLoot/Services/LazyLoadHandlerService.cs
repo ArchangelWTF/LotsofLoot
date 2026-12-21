@@ -96,6 +96,8 @@ public class LazyLoadHandlerService(
                 (item, weight) => item.RelativeProbability = (float)weight
             );
 
+            ChangeRelativeProbabilityInContainer(containerId, lootDetails);
+
 #if SPT_5_0
             tarcoinHelper.AddToStaticLoot(location.Base, containerId, lootDetails);
 #endif
@@ -103,6 +105,34 @@ public class LazyLoadHandlerService(
 
         sw.Stop();
         logger.Info($"HandleStaticLootLazyLoad finished, took {sw.ElapsedMilliseconds}ms");
+    }
+
+    private void ChangeRelativeProbabilityInContainer(MongoId containerId, StaticLootDetails lootDetails)
+    {
+        if (!poolMultipliers.ContainerProbability.TryGetValue(containerId, out var multipliers) || multipliers.Count == 0)
+        {
+            return;
+        }
+
+        List<ItemDistribution> distribution = [];
+
+        foreach (ItemDistribution itemDistribution in lootDetails.ItemDistribution)
+        {
+            if (multipliers.TryGetValue(itemDistribution.Tpl, out double multiplier))
+            {
+                // SPT can still draw an item with a probability of 0, so an excluded item has to leave the list
+                if (multiplier <= 0)
+                {
+                    continue;
+                }
+
+                itemDistribution.RelativeProbability = (float)((itemDistribution.RelativeProbability ?? 0) * multiplier);
+            }
+
+            distribution.Add(itemDistribution);
+        }
+
+        lootDetails.ItemDistribution = distribution;
     }
 
     private void HandleLooseLootLazyLoad(string locationId, Location location, LooseLoot? looseLootData)

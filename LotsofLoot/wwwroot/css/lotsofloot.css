@@ -502,7 +502,12 @@ body:has(.spt-home-button-container) .lotsofloot-header {
     color: var(--lotsofloot-accent);
 }
 
-/* Blocked items per container. Containers on the left, the items of the picked one on the right */
+.lotsofloot-search-hint {
+    color: #71717a;
+    font-size: 12px;
+}
+
+/* Items per container. Containers on the left, the items of the picked one on the right */
 .lotsofloot-blacklist {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
@@ -563,7 +568,8 @@ body:has(.spt-home-button-container) .lotsofloot-header {
     white-space: nowrap;
 }
 
-.lotsofloot-blacklist-count {
+.lotsofloot-blacklist-count,
+.lotsofloot-blacklist-hint {
     color: var(--lotsofloot-faint);
     font-size: 12px;
     font-weight: 500;
@@ -590,6 +596,24 @@ body:has(.spt-home-button-container) .lotsofloot-header {
 .lotsofloot-blacklist-main {
     min-width: 0;
     padding: 12px 14px 14px;
+    container-type: inline-size;
+}
+
+.lotsofloot-blacklist-main .lotsofloot-dict {
+    margin: 0;
+}
+
+/* The list of containers takes part of the width, so the ids go before the item names get cut off */
+@container (max-width: 720px) {
+    .lotsofloot-blacklist-main .lotsofloot-dict-head,
+    .lotsofloot-blacklist-main .lotsofloot-dict-row {
+        grid-template-columns: minmax(0, 1fr) 100px 64px;
+    }
+
+    .lotsofloot-blacklist-main .lotsofloot-dict .lotsofloot-dict-id,
+    .lotsofloot-blacklist-main .lotsofloot-dict-head > span:nth-child(2) {
+        display: none;
+    }
 }
 
 .lotsofloot-blacklist-head {

@@ -22,15 +22,28 @@ public sealed class PoolMultipliers(TemplateTable templateTable) : IOnPresetUpda
     /// </summary>
     public Dictionary<MongoId, double> PoolProbability { get; private set; } = [];
 
+    /// <summary>
+    ///     Multipliers for an item's relative probability in a static container, keyed by container id and then by item id
+    /// </summary>
+    public Dictionary<MongoId, Dictionary<MongoId, double>> ContainerProbability { get; private set; } = [];
+
     public void Apply(LotsofLootPresetConfig preset)
     {
         RelativeProbability = ExpandGroups(preset.ChangeRelativeProbabilityInPool);
         PoolProbability = ExpandGroups(preset.ChangeProbabilityOfPool);
+
+        Dictionary<MongoId, Dictionary<MongoId, double>> containers = [];
+        foreach ((MongoId containerId, Dictionary<MongoId, double> multipliers) in preset.ChangeRelativeProbabilityInContainers)
+        {
+            containers[containerId] = ExpandGroups(multipliers);
+        }
+
+        ContainerProbability = containers;
     }
 
     public void Revert()
     {
-        // Empty, Apply replaces both dictionaries
+        // Empty, Apply replaces every dictionary
     }
 
     private Dictionary<MongoId, double> ExpandGroups(Dictionary<MongoId, double> multipliers)

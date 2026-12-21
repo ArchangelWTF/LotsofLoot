@@ -266,6 +266,20 @@
     //LEDX Skin Transilluminator
     "5c0530ee86f774697952d952": 1
   },
+  //Multiplies an item's relative probability in one kind of static container. 1 = no change, 1.5 = slightly more, 0 excludes it.
+  //Items and item groups work the same way as in ChangeRelativeProbabilityInPool.
+  "ChangeRelativeProbabilityInContainers": {
+    //Jacket
+    "578f8778245977358849a9b5": {
+      //Key group
+      "543be5e94bdc2df1348b4568": 1
+    },
+    //Drawer, the filing cabinets
+    "578f87b7245977356274f2cd": {
+      //Key group
+      "543be5e94bdc2df1348b4568": 1
+    }
+  },
   //Relative chance multiplier that no items spawn in this container, values: 0 = items everytime, 1 = no change
   "Containers": {
     //Jacket
