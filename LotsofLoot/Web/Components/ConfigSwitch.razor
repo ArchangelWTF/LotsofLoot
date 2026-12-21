@@ -3,47 +3,16 @@
 
 @if (MatchesFilter)
 {
-    <MudItem xs="12">
-        <div class="lotsofloot-option lotsofloot-option-boolean">
-            <div class="lotsofloot-option-meta">
-                <div class="lotsofloot-option-title-row">
-                    @if (!string.IsNullOrEmpty(WarningText))
-                    {
-                        <ConfigWarning Text="@WarningText" />
-                    }
-                    <MudTooltip Text="@Tooltip" Color="Color.Info" Arrow="true">
-                        <MudText Typo="Typo.caption" Class="lotsofloot-option-title">@Label</MudText>
-                    </MudTooltip>
-                </div>
-                <span class="lotsofloot-kind lotsofloot-kind-boolean">Boolean</span>
-            </div>
-
-            <div class="lotsofloot-option-editor">
-                <div class="lotsofloot-switch-field">
-                    <MudSwitch T="bool" Value="Value" ValueChanged="OnValueChanged" Color="Color.Warning" />
-                    <span>@(Value ? "Enabled" : "Disabled")</span>
-                </div>
-                <div class="lotsofloot-option-actions">
-                    @if (ShowUndo && IsChanged)
-                    {
-                        <MudTooltip Text="Undo change">
-                            <MudIconButton Icon="@Icons.Material.Filled.Undo" OnClick="Undo" Variant="Variant.Outlined"
-                                           Color="Color.Secondary" Size="Size.Small" aria-label="Undo change" />
-                        </MudTooltip>
-                    }
-                    else if (ShowDefault && !Equals(Value, DefaultValue))
-                    {
-                        <MudTooltip Text="Reset to default">
-                            <MudIconButton Icon="@Icons.Material.Filled.RestartAlt" OnClick="SetDefault" Variant="Variant.Outlined"
-                                           Color="Color.Secondary" Size="Size.Small" aria-label="Reset to default" />
-                        </MudTooltip>
-                    }
-                </div>
-            </div>
-        </div>
-    </MudItem>
-
-    
+    <SettingRow Label="@Label"
+                Description="@Tooltip"
+                WarningText="@WarningText"
+                IsChanged="@(ShowUndo && IsChanged)"
+                IsDefault="@(!ShowDefault || Value == DefaultValue)"
+                OnUndo="Undo"
+                OnReset="SetDefault">
+        <span class="lotsofloot-switch-state">@(Value ? "On" : "Off")</span>
+        <MudSwitch T="bool" Value="Value" ValueChanged="OnValueChanged" Color="Color.Warning" Size="Size.Small" aria-label="@Label" />
+    </SettingRow>
 }
 
 @code {

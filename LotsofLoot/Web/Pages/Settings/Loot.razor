@@ -9,26 +9,20 @@
 <PageTitle>Loot settings - Lots of Loot Redux</PageTitle>
 
 <LotsofLootLayout>
-    <MudPaper Elevation="0" Class="lotsofloot-hero spt-panel pa-5">
-        <MudText Typo="Typo.overline" Class="spt-kicker">Settings</MudText>
-        <MudText Typo="Typo.h3" Class="spt-title">Loot</MudText>
-        <MudText Typo="Typo.body2" Class="spt-subtitle mt-2">Adjust map multipliers, special rooms, and loose-container behavior.</MudText>
-    </MudPaper>
+    <p class="lotsofloot-lead">Adjust map multipliers, special rooms, and loose-container behavior.</p>
+
     <SettingsFilterBar Placeholder="Filter locations and settings...">
         <MudExpansionPanels MultiExpansion="true">
             <MudExpansionPanel @bind-Expanded="locationsExpanded">
                 <TitleContent><PanelTitle Text="Location settings" KeyPrefix="Loot.Locations." /></TitleContent>
                 <ChildContent>
-                <MudGrid>
                     <LootLocations/>
-                </MudGrid>
                 </ChildContent>
             </MudExpansionPanel>
 
             <MudExpansionPanel @bind-Expanded="markedRoomExpanded">
                 <TitleContent><PanelTitle Text="Marked room settings" KeyPrefix="Loot.MarkedRoom." /></TitleContent>
                 <ChildContent>
-                <MudGrid>
                     <ConfigMongoIdDictionary Key="Loot.MarkedRoom.ExtraItems"
                                       Label="Extra marked room items"
                                       Tooltip="Adds extra items to the marked room's loot pool, the higher the value the more probability an item has to spawn over others"
@@ -42,30 +36,25 @@
                                       @bind-Value="configService.EditablePresetHolder.presetConfig.MarkedRoomConfig.ItemGroups"
                                       OriginalValue="configService.LotsofLootPresetConfig.MarkedRoomConfig.ItemGroups"
                                       DefaultValue="DefaultMarkedItemGroups" />
-                </MudGrid>
                 </ChildContent>
             </MudExpansionPanel>
 
             <MudExpansionPanel @bind-Expanded="refRoomExpanded">
                 <TitleContent><PanelTitle Text="Ref room settings" KeyPrefix="Loot.RefRoom." /></TitleContent>
                 <ChildContent>
-                <MudGrid>
                     <ConfigMongoIdDictionary Source="ConfigMongoIdDictionary.LocaleSource.ItemGroups" Key="Loot.RefRoom.ItemGroups"
                                                Label="Ref room item groups"
                                                Tooltip="Modifying this multiplies the chance for items of a particular group to spawn in the Ref rooms"
                                                @bind-Value="configService.EditablePresetHolder.presetConfig.RefRoomConfig.ItemGroups"
                                                OriginalValue="configService.LotsofLootPresetConfig.RefRoomConfig.ItemGroups"
                                                DefaultValue="DefaultRefItemGroups" />
-                </MudGrid>
                 </ChildContent>
             </MudExpansionPanel>
 
             <MudExpansionPanel @bind-Expanded="looseContainerExpanded">
                 <TitleContent><PanelTitle Text="Loose container loot" KeyPrefix="Loot.LooseContainer." /></TitleContent>
                 <ChildContent>
-                <MudGrid>
                     <LooseContainerLoot/>
-                </MudGrid>
                 </ChildContent>
             </MudExpansionPanel>
             </MudExpansionPanels>

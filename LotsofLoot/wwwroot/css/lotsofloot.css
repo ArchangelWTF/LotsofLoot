@@ -1,127 +1,238 @@
+/* The colors and sizes follow the SIC's own sic.css. They are repeated here because SPT 4.1.6 and older do not have that file. */
+
 .lotsofloot-page {
-    --lotsofloot-panel-bg: rgba(9, 9, 11, 0.74);
-    --lotsofloot-card-bg: rgba(24, 24, 27, 0.48);
-    --lotsofloot-blue-soft: rgba(56, 189, 248, 0.12);
-    --lotsofloot-green-soft: rgba(34, 197, 94, 0.13);
-    --lotsofloot-yellow-soft: rgba(250, 204, 21, 0.12);
+    --lotsofloot-bg: #0b0b0e;
+    --lotsofloot-card: #111115;
+    --lotsofloot-hover: #15151a;
+    --lotsofloot-control: #16161b;
+    --lotsofloot-border: #26262c;
+    --lotsofloot-row-border: #1c1c21;
+    --lotsofloot-control-border: #33333a;
+    --lotsofloot-text: #ececf1;
+    --lotsofloot-muted: #a1a1aa;
+    --lotsofloot-faint: #8b8b94;
+    --lotsofloot-accent: #facc15;
+    --lotsofloot-accent-soft: #221d0a;
+    --lotsofloot-info: #38bdf8;
+    --lotsofloot-mono: Consolas, "JetBrains Mono", "Liberation Mono", monospace;
+    --lotsofloot-gutter: 48px;
+
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: var(--lotsofloot-bg);
+    color: var(--lotsofloot-text);
+    font-family: Inter, var(--spt-font);
+    font-size: 14px;
 }
 
-.lotsofloot-container {
-    max-width: 1480px;
-    margin-inline: auto;
+.lotsofloot-page,
+.lotsofloot-page * {
+    scrollbar-width: thin;
+    scrollbar-color: #3f3f46 transparent;
 }
 
 .lotsofloot-header {
+    padding: 32px var(--lotsofloot-gutter) 12px;
+}
+
+/* SPT 4.1.6 and older place a home button over the top left corner of mod pages */
+body:has(.spt-home-button-container) .lotsofloot-header {
+    padding-left: 76px;
+}
+
+.lotsofloot-h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.lotsofloot-h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.lotsofloot-lead {
+    margin: 0;
+    color: var(--lotsofloot-muted);
+    line-height: 1.5;
+}
+
+.lotsofloot-header .lotsofloot-lead {
+    margin-top: 6px;
+}
+
+.lotsofloot-faint {
+    color: var(--lotsofloot-faint);
+    font-size: 12px;
+}
+
+.lotsofloot-bar {
     position: sticky;
-    top: 12px;
-    z-index: 1100;
-    border-color: rgba(63, 63, 70, 0.76);
-    background: rgba(9, 9, 11, 0.9);
-}
-
-.lotsofloot-content {
-    display: grid;
-    align-content: start;
+    top: 0;
+    z-index: 20;
+    min-height: 52px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
     gap: 16px;
-    min-height: 0;
-    padding-top: 16px;
+    padding: 0 var(--lotsofloot-gutter);
+    border-bottom: 1px solid var(--lotsofloot-border);
+    background: var(--lotsofloot-bg);
 }
 
-.lotsofloot-toolbar,
-.lotsofloot-nav,
-.lotsofloot-actions {
+.lotsofloot-tabs {
+    display: flex;
     flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: -1px;
 }
 
-.lotsofloot-nav-active {
-    color: var(--spt-accent) !important;
-    background: var(--lotsofloot-yellow-soft) !important;
-}
-
-.lotsofloot-hero {
-    border-color: #1f2937;
-    background:
-        linear-gradient(135deg, rgba(31, 41, 55, 0.92), rgba(3, 7, 18, 0.95) 52%, rgba(9, 9, 11, 0.98)),
-        var(--lotsofloot-panel-bg);
-}
-
-/* Mod landing page, following SIC's landing-card language. */
-.lotsofloot-home-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.lotsofloot-home-link {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 14px;
+.lotsofloot-tab {
+    display: flex;
     align-items: center;
-    min-height: 104px;
-    padding: 18px;
-    color: inherit;
+    padding: 0 12px;
+    border-bottom: 2px solid transparent;
+    color: var(--lotsofloot-muted);
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
 }
 
-.lotsofloot-home-link-icon {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border: 1px solid rgba(250, 204, 21, 0.34);
-    border-radius: 10px;
-    color: var(--spt-accent);
-    background: var(--lotsofloot-yellow-soft);
+.lotsofloot-tab:hover {
+    color: var(--lotsofloot-text);
 }
 
-.lotsofloot-home-link-copy {
-    display: grid;
-    gap: 4px;
+.lotsofloot-tab-active {
+    border-bottom-color: var(--lotsofloot-accent);
+    color: var(--lotsofloot-text);
 }
 
-.lotsofloot-home-link-copy strong {
-    color: var(--spt-text);
-    font-size: 1rem;
+.lotsofloot-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.lotsofloot-home-link-copy span {
-    color: var(--spt-text-muted);
-    font-size: 0.84rem;
-    line-height: 1.45;
-}
-
-.lotsofloot-home-link-arrow {
-    color: var(--spt-text-muted);
-    transition: color 160ms ease, transform 160ms ease;
-}
-
-.lotsofloot-home-link:hover .lotsofloot-home-link-arrow,
-.lotsofloot-home-link:focus-visible .lotsofloot-home-link-arrow {
-    color: var(--spt-accent);
-    transform: translateX(3px);
-}
-
-/* Compact home dashboard. */
-.lotsofloot-dashboard-hero {
-    border-color: #1f2937;
-    background:
-        radial-gradient(circle at 94% 18%, rgba(56, 189, 248, 0.11), transparent 19rem),
-        linear-gradient(135deg, rgba(31, 41, 55, 0.9), rgba(3, 7, 18, 0.96) 58%, rgba(9, 9, 11, 0.98));
-}
-
-.lotsofloot-dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.lotsofloot-content {
+    display: flex;
+    flex-direction: column;
     gap: 16px;
+    padding: 20px var(--lotsofloot-gutter) 40px;
 }
 
-.lotsofloot-dashboard-panel {
-    min-width: 0;
-    border-color: rgba(63, 63, 70, 0.76);
-    background: var(--lotsofloot-panel-bg);
+/* Buttons */
+.lotsofloot-btn {
+    height: 36px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    border: 1px solid var(--lotsofloot-control-border);
+    border-radius: 8px;
+    background: var(--lotsofloot-control);
+    color: var(--lotsofloot-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-.lotsofloot-dashboard-panel-header,
+.lotsofloot-btn:hover:not(:disabled) {
+    border-color: #52525b;
+    background: #1c1c22;
+}
+
+.lotsofloot-btn:disabled {
+    border-color: var(--lotsofloot-border);
+    background: transparent;
+    color: #6b6b73;
+    cursor: default;
+}
+
+.lotsofloot-btn:focus-visible,
+.lotsofloot-tab:focus-visible,
+.lotsofloot-link-card:focus-visible,
+.lotsofloot-blacklist-container:focus-visible,
+.lotsofloot-warning-trigger:focus-visible {
+    outline: 2px solid var(--lotsofloot-info);
+    outline-offset: 2px;
+}
+
+.lotsofloot-btn-primary {
+    border-color: var(--lotsofloot-accent);
+    background: var(--lotsofloot-accent);
+    color: #0b0b0e;
+    font-weight: 700;
+}
+
+.lotsofloot-btn-primary:hover:not(:disabled) {
+    border-color: #fde047;
+    background: #fde047;
+}
+
+.lotsofloot-btn-primary:disabled {
+    border-color: #3f3a1e;
+    background: #3f3a1e;
+    color: #8b8150;
+}
+
+.lotsofloot-btn-accent:not(:disabled) {
+    border-color: #5c4d12;
+    background: var(--lotsofloot-accent-soft);
+    color: #fde68a;
+}
+
+.lotsofloot-btn-accent:hover:not(:disabled) {
+    border-color: #a16207;
+    background: #2e260c;
+}
+
+.lotsofloot-btn-ghost,
+.lotsofloot-btn-ghost:hover:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--lotsofloot-accent);
+}
+
+.lotsofloot-btn-ghost:hover:not(:disabled) {
+    background: var(--lotsofloot-accent-soft);
+}
+
+.lotsofloot-btn-small {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+/* Sections and cards */
+.lotsofloot-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.lotsofloot-section-title,
+.lotsofloot-group-label {
+    margin: 0;
+    color: var(--lotsofloot-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.lotsofloot-group-label {
+    padding: 20px 14px 8px;
+    border-bottom: 1px solid var(--lotsofloot-row-border);
+}
+
 .lotsofloot-section-heading {
     display: flex;
     align-items: center;
@@ -129,142 +240,615 @@
     gap: 16px;
 }
 
-.lotsofloot-dashboard-panel-header {
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--spt-border);
+.lotsofloot-card {
+    border: 1px solid var(--lotsofloot-border);
+    border-radius: 10px;
+    background: var(--lotsofloot-card);
+    overflow: hidden;
 }
 
-.lotsofloot-dashboard-panel-header .mud-typography-h5,
-.lotsofloot-section-heading .mud-typography-h5 {
-    color: var(--spt-text);
-    font-weight: 800;
+/* The settings filter can hide every row of a card */
+.lotsofloot-card:not(:has(*)) {
+    display: none;
 }
 
-.lotsofloot-detail-list {
+.lotsofloot-alert {
+    padding: 12px 14px;
+    border: 1px solid #5c4d12;
+    border-radius: 10px;
+    background: #1a1608;
+    color: #fde68a;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.lotsofloot-tag,
+.lotsofloot-changed-count {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #2a2a31;
+    color: #c4c4cc;
+    font-family: Inter, var(--spt-font);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.lotsofloot-tag-good {
+    background: #0f2a1a;
+    color: #86efac;
+}
+
+.lotsofloot-changed-count {
+    background: rgba(56, 189, 248, 0.13);
+    color: #7dd3fc;
+}
+
+/* One setting per row */
+.lotsofloot-field {
     display: grid;
-    margin: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: center;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--lotsofloot-row-border);
 }
 
-.lotsofloot-detail-list > div {
-    display: grid;
-    grid-template-columns: minmax(130px, 1fr) minmax(0, 1.2fr);
-    gap: 16px;
-    padding: 9px 0;
-    border-bottom: 1px solid rgba(39, 39, 42, 0.72);
-}
-
-.lotsofloot-detail-list > div:last-child {
+.lotsofloot-card > :last-child,
+.mud-expand-panel-content > :last-child {
     border-bottom: 0;
 }
 
-.lotsofloot-detail-list dt {
-    color: var(--spt-text-muted);
-    font-size: 0.78rem;
-    font-weight: 700;
+.lotsofloot-field:hover,
+.lotsofloot-field:focus-within {
+    background: var(--lotsofloot-hover);
 }
 
-.lotsofloot-detail-list dd {
+.lotsofloot-field-changed,
+.lotsofloot-field-changed:hover {
+    background: rgba(56, 189, 248, 0.06);
+    box-shadow: inset 3px 0 0 var(--lotsofloot-info);
+}
+
+.lotsofloot-field-text {
     min-width: 0;
-    margin: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.lotsofloot-field-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.lotsofloot-field-label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.lotsofloot-field-description {
+    max-width: 110ch;
+    color: var(--lotsofloot-faint);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.lotsofloot-field-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.lotsofloot-switch-state {
+    color: var(--lotsofloot-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lotsofloot-page .lotsofloot-number-input {
+    flex: 0 0 160px;
+    width: 160px;
+}
+
+.lotsofloot-warning-trigger {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--lotsofloot-accent);
+    cursor: help;
+}
+
+.lotsofloot-warning-trigger .mud-icon-root {
+    font-size: 16px;
+}
+
+.lotsofloot-warning-tooltip {
+    display: grid;
+    max-width: min(360px, calc(100vw - 32px));
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+}
+
+/* Lists of items */
+.lotsofloot-collection {
+    border-bottom: 1px solid var(--lotsofloot-row-border);
+}
+
+.lotsofloot-collection-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px;
+}
+
+.lotsofloot-collection-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    min-height: 30px;
+}
+
+.lotsofloot-dict {
+    margin: 0 14px 14px;
+    border: 1px solid var(--lotsofloot-border);
+    border-radius: 8px;
     overflow: hidden;
-    color: var(--spt-text);
-    font-size: 0.82rem;
-    font-weight: 700;
-    text-align: right;
+    background: var(--lotsofloot-bg);
+}
+
+/* Every row is its own grid. Fixed widths keep the columns of all rows in line */
+.lotsofloot-dict-head,
+.lotsofloot-dict-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px 120px 64px;
+    gap: 10px;
+    align-items: center;
+    padding: 4px 10px;
+    border-bottom: 1px solid var(--lotsofloot-row-border);
+}
+
+.lotsofloot-dict-limits .lotsofloot-dict-head,
+.lotsofloot-dict-limits .lotsofloot-dict-row {
+    grid-template-columns: minmax(0, 1fr) 250px 110px 110px 64px;
+}
+
+.lotsofloot-dict-head {
+    padding: 8px 10px;
+    color: var(--lotsofloot-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.lotsofloot-dict-body-scroll {
+    max-height: 460px;
+    overflow-y: auto;
+}
+
+.lotsofloot-dict-row:hover {
+    background: var(--lotsofloot-hover);
+}
+
+.lotsofloot-dict-row-changed,
+.lotsofloot-dict-row-changed:hover {
+    background: rgba(56, 189, 248, 0.06);
+    box-shadow: inset 3px 0 0 var(--lotsofloot-info);
+}
+
+.lotsofloot-dict-row-new,
+.lotsofloot-dict-row-new:hover {
+    border-bottom: 0;
+    background: var(--lotsofloot-card);
+}
+
+.lotsofloot-dict-row-new .lotsofloot-btn {
+    padding: 0;
+}
+
+.lotsofloot-dict-id {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--lotsofloot-faint);
+    font-family: var(--lotsofloot-mono);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.lotsofloot-page .lotsofloot-remove {
+    justify-self: center;
+    color: #71717a;
+}
+
+.lotsofloot-page .lotsofloot-remove:hover {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+}
+
+.lotsofloot-btn-dashed {
+    align-self: flex-start;
+    border: 1px dashed #4a4a52;
+    background: transparent;
+    color: var(--lotsofloot-accent);
+}
+
+/* Blocked items per container. Containers on the left, the items of the picked one on the right */
+.lotsofloot-blacklist {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    border-top: 1px solid var(--lotsofloot-row-border);
+}
+
+.lotsofloot-blacklist-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-right: 1px solid var(--lotsofloot-border);
+}
+
+.lotsofloot-blacklist-containers,
+.lotsofloot-blacklist-items {
+    max-height: 460px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.lotsofloot-blacklist-container {
+    width: 100%;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #c4c4cc;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lotsofloot-blacklist-container:hover {
+    background: #17171c;
+    color: var(--lotsofloot-text);
+}
+
+.lotsofloot-blacklist-container-active,
+.lotsofloot-blacklist-container-active:hover {
+    background: var(--lotsofloot-accent-soft);
+    color: var(--lotsofloot-accent);
+}
+
+.lotsofloot-blacklist-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.lotsofloot-generation-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+.lotsofloot-blacklist-count {
+    color: var(--lotsofloot-faint);
+    font-size: 12px;
+    font-weight: 500;
 }
 
-.lotsofloot-generation-stats > div {
-    display: grid;
-    gap: 3px;
-    padding: 12px;
-    border: 1px solid var(--spt-border);
-    border-radius: var(--spt-radius);
-    background: rgba(24, 24, 27, 0.55);
+.lotsofloot-blacklist-container-active .lotsofloot-blacklist-count {
+    color: #fde68a;
 }
 
-.lotsofloot-generation-stats span {
-    color: var(--spt-text-muted);
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
+.lotsofloot-changed-dot {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lotsofloot-info);
 }
 
-.lotsofloot-generation-stats strong {
-    color: var(--spt-text);
-    font-size: 1.05rem;
-}
-
-.lotsofloot-section-heading {
-    margin: 8px 0 12px;
-}
-
-.lotsofloot-section-heading > span {
-    color: var(--spt-text-muted);
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-
-.lotsofloot-section {
-    border-color: rgba(63, 63, 70, 0.76) !important;
-    background: var(--lotsofloot-panel-bg) !important;
-}
-
-.lotsofloot-panel-title {
+.lotsofloot-blacklist-add {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
 }
 
-/* Inline caveat that has to be read, unlike ConfigWarning which hides behind a hover tooltip */
-.lotsofloot-note {
+.lotsofloot-blacklist-main {
+    min-width: 0;
+    padding: 12px 14px 14px;
+}
+
+.lotsofloot-blacklist-head {
     display: flex;
-    gap: 8px;
-    padding: 8px 10px;
-    border: 1px solid rgba(250, 204, 21, 0.28);
-    border-radius: var(--spt-radius);
-    background: var(--lotsofloot-yellow-soft);
-    color: var(--spt-text-muted);
-    font-size: 0.8rem;
-    line-height: 1.5;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
 }
 
-.lotsofloot-note > .mud-icon-root {
-    flex: 0 0 auto;
-    margin-top: 2px;
+.lotsofloot-blacklist-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.lotsofloot-blacklist-head .lotsofloot-remove {
+    margin-left: auto;
+}
+
+.lotsofloot-blacklist-list {
+    overflow: hidden;
+    border: 1px solid var(--lotsofloot-border);
+    border-radius: 8px;
+    background: var(--lotsofloot-bg);
+}
+
+.lotsofloot-blacklist-items li,
+.lotsofloot-blacklist-new {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px 32px;
+    gap: 12px;
+    align-items: center;
+}
+
+/* The left padding lines the names up with the text in the search box below them */
+.lotsofloot-blacklist-items li {
+    min-height: 38px;
+    padding: 0 10px 0 24px;
+    border-bottom: 1px solid var(--lotsofloot-row-border);
+    font-size: 13px;
+}
+
+.lotsofloot-blacklist-items li:hover {
+    background: var(--lotsofloot-hover);
+}
+
+.lotsofloot-blacklist-new {
+    padding: 4px 10px;
+    background: var(--lotsofloot-card);
+}
+
+/* Settings filter */
+.lotsofloot-filter {
+    position: sticky;
+    top: 52px;
+    z-index: 10;
+    padding: 4px 0;
+    background: var(--lotsofloot-bg);
+}
+
+/* Presets */
+.lotsofloot-preset-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px;
+    overflow: visible;
+}
+
+.lotsofloot-preset-picker > .mud-select {
+    flex: 1 1 260px;
 }
 
 .lotsofloot-randomize-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 0 12px;
+    padding: 6px 14px 10px;
 }
 
+/* Home */
+.lotsofloot-home-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.lotsofloot-link-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--lotsofloot-border);
+    border-radius: 10px;
+    background: var(--lotsofloot-card);
+    color: var(--lotsofloot-text);
+    text-decoration: none;
+}
+
+.lotsofloot-link-card:hover {
+    border-color: #3f3f46;
+    background: var(--lotsofloot-hover);
+}
+
+.lotsofloot-link-card-icon {
+    flex: 0 0 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--lotsofloot-accent-soft);
+    color: var(--lotsofloot-accent);
+}
+
+.lotsofloot-link-card-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lotsofloot-link-card-text strong {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.lotsofloot-link-card-text span {
+    color: var(--lotsofloot-muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.lotsofloot-update-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.lotsofloot-update-banner > div {
+    display: grid;
+}
+
+.lotsofloot-timeline {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0 0 0 22px;
+    list-style: none;
+}
+
+.lotsofloot-timeline-item {
+    position: relative;
+}
+
+/* Every item draws its own piece of the line, so the line ends at the last release */
+.lotsofloot-timeline-item::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: -20px;
+    left: -14px;
+    width: 2px;
+    background: var(--lotsofloot-border);
+}
+
+.lotsofloot-timeline-item:last-child::before {
+    display: none;
+}
+
+.lotsofloot-timeline-marker {
+    position: absolute;
+    top: 17px;
+    left: -19px;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: 2px solid #3f3f46;
+    border-radius: 50%;
+    background: var(--lotsofloot-bg);
+}
+
+.lotsofloot-timeline-item-current .lotsofloot-timeline-marker {
+    border-color: var(--lotsofloot-accent);
+    background: var(--lotsofloot-accent);
+}
+
+.lotsofloot-timeline-card {
+    padding: 14px 18px;
+}
+
+.lotsofloot-timeline-item-current .lotsofloot-timeline-card {
+    border-color: #5c4d12;
+}
+
+.lotsofloot-timeline-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.lotsofloot-timeline-header > div:first-child {
+    display: grid;
+}
+
+.lotsofloot-timeline-header > div:first-child span {
+    color: var(--lotsofloot-faint);
+    font-size: 12px;
+}
+
+.lotsofloot-timeline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.lotsofloot-release-heading {
+    margin: 12px 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.lotsofloot-release-text,
+.lotsofloot-release-empty,
+.lotsofloot-release-list {
+    margin: 6px 0 0;
+    color: var(--lotsofloot-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.lotsofloot-release-list {
+    padding-left: 18px;
+}
+
+.lotsofloot-timeline-card a:not(.mud-icon-button) {
+    color: #7dd3fc;
+    text-decoration: none;
+    word-break: break-word;
+}
+
+.lotsofloot-timeline-card a:not(.mud-icon-button):hover {
+    color: #bae6fd;
+}
+
+/* Dialog and list of unsaved changes */
 .lotsofloot-modal-scrim,
 .lotsofloot-drawer-scrim {
     position: fixed;
     inset: 0;
-    z-index: 1400;
-    background: rgba(0, 0, 0, 0.45);
+    z-index: 1060;
+    background: rgba(0, 0, 0, 0.55);
 }
 
 .lotsofloot-modal {
     position: fixed;
     top: 50%;
     left: 50%;
-    z-index: 1401;
+    z-index: 1061;
     display: grid;
-    gap: 10px;
+    gap: 14px;
     width: min(460px, 92vw);
+    box-sizing: border-box;
     padding: 20px;
+    border: 1px solid var(--lotsofloot-control-border);
+    border-radius: 10px;
+    background: var(--lotsofloot-control);
     transform: translate(-50%, -50%);
 }
 
@@ -272,19 +856,19 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 4px;
 }
 
 .lotsofloot-drawer {
     position: fixed;
     top: 0;
     right: 0;
-    z-index: 1401;
-    overflow-y: auto;
+    z-index: 1061;
     width: min(380px, 92vw);
     height: 100vh;
-    border-left: 1px solid var(--spt-border);
-    background: rgba(9, 9, 11, 0.98);
+    box-sizing: border-box;
+    overflow-y: auto;
+    border-left: 1px solid var(--lotsofloot-border);
+    background: #0e0e12;
     transform: translateX(100%);
     transition: transform 160ms ease;
     visibility: hidden;
@@ -299,30 +883,28 @@
     display: grid;
     align-content: start;
     gap: 12px;
-    padding: 16px;
+    padding: 20px 16px;
 }
 
 .lotsofloot-drawer-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--spt-border);
 }
 
 .lotsofloot-drawer-empty {
     margin: 0;
-    color: var(--spt-text-muted);
-    font-size: 0.84rem;
-    line-height: 1.55;
+    color: var(--lotsofloot-muted);
+    line-height: 1.5;
 }
 
 .lotsofloot-drawer-list {
     display: grid;
-    gap: 6px;
     margin: 0;
     padding: 0;
+    border: 1px solid var(--lotsofloot-border);
+    border-radius: 10px;
+    background: var(--lotsofloot-card);
     list-style: none;
 }
 
@@ -331,658 +913,212 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 6px 10px;
-    border: 1px solid var(--spt-border);
-    border-left: 2px solid var(--spt-accent);
-    border-radius: var(--spt-radius);
-    background: var(--lotsofloot-card-bg);
+    padding: 8px 8px 8px 14px;
+    border-bottom: 1px solid var(--lotsofloot-row-border);
+}
+
+.lotsofloot-drawer-list li:last-child {
+    border-bottom: 0;
+}
+
+.lotsofloot-drawer-list div {
+    min-width: 0;
 }
 
 .lotsofloot-drawer-list strong {
     display: block;
-    font-size: 0.84rem;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .lotsofloot-drawer-list span {
-    color: var(--spt-text-muted);
-    font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
-    font-size: 0.68rem;
+    color: var(--lotsofloot-faint);
+    font-family: var(--lotsofloot-mono);
+    font-size: 11px;
+    overflow-wrap: anywhere;
 }
 
-.lotsofloot-filter {
-    position: sticky;
-    top: 76px;
-    z-index: 1050;
-    border-color: rgba(63, 63, 70, 0.76) !important;
-    background: rgba(9, 9, 11, 0.94) !important;
-}
-
-/* Dense dictionary editor: one line per entry rather than a card per entry. */
-.lotsofloot-dict {
+/* MudBlazor */
+.lotsofloot-page .mud-expansion-panels {
     display: grid;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border: 1px solid var(--spt-border);
-    border-radius: var(--spt-radius);
-    background: var(--lotsofloot-card-bg);
-
-    /* Every row is its own grid, so an `auto` trailing column would resolve to a different width per
-       row and knock the 1fr column out of alignment. The action column is fixed for that reason, and
-       sized to fit the Add button rather than just the delete icon. */
-    --lotsofloot-action-col: 96px;
-}
-
-.lotsofloot-dict-head,
-.lotsofloot-dict-row,
-.lotsofloot-dict-row-new {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 218px 132px var(--lotsofloot-action-col);
-    gap: 10px;
-    align-items: center;
-    padding: 3px 10px;
-}
-
-.lotsofloot-dict-head {
-    padding: 6px 10px;
-    border-bottom: 1px solid var(--spt-border);
-    background: rgba(24, 24, 27, 0.7);
-    color: var(--spt-text-muted);
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.lotsofloot-dict-body-scroll {
-    overflow-y: auto;
-    max-height: 460px;
-}
-
-.lotsofloot-dict-row {
-    border-left: 2px solid transparent;
-}
-
-.lotsofloot-dict-row:hover {
-    background: rgba(63, 63, 70, 0.18);
-}
-
-.lotsofloot-dict-row-changed {
-    border-left-color: var(--spt-accent);
-    background: var(--lotsofloot-yellow-soft);
-}
-
-.lotsofloot-dict-row-new {
-    border-top: 1px solid var(--spt-border);
-    background: rgba(24, 24, 27, 0.5);
-}
-
-/* Fill the action column so a wider button can never push the row's other columns around */
-.lotsofloot-dict-row-new .mud-button-root {
-    width: 100%;
-}
-
-.lotsofloot-dict-row .mud-icon-button {
-    justify-self: center;
-}
-
-.lotsofloot-dict-id {
-    overflow: hidden;
-    color: var(--spt-text-muted);
-    font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
-    font-size: 0.72rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.lotsofloot-dict-limits .lotsofloot-dict-head,
-.lotsofloot-dict-limits .lotsofloot-dict-row,
-.lotsofloot-dict-limits .lotsofloot-dict-row-new {
-    grid-template-columns: minmax(0, 1fr) 218px 104px 104px var(--lotsofloot-action-col);
-}
-
-/* Blacklist entries are a container header plus its own chip list, so they get grouped rather than tabulated. */
-.lotsofloot-blacklist-group {
-    border-bottom: 1px solid var(--spt-border);
-    border-left: 2px solid transparent;
-}
-
-/* The add row draws its own top border, so the last group must not double it up */
-.lotsofloot-blacklist-group:last-of-type {
-    border-bottom: 0;
-}
-
-.lotsofloot-blacklist-group-changed {
-    border-left-color: var(--spt-accent);
-    background: var(--lotsofloot-yellow-soft);
-}
-
-.lotsofloot-blacklist-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 218px var(--lotsofloot-action-col) 44px;
-    gap: 10px;
-    align-items: center;
-    padding: 4px 10px;
-}
-
-.lotsofloot-blacklist-new .mud-button-root {
-    width: 100%;
-}
-
-/* Same template as the rows above so the container field lines up, rather than borrowing the
-   dictionary editor's new-row template, which has a different column count. */
-.lotsofloot-blacklist-new {
-    border-top: 1px solid var(--spt-border);
-    background: rgba(24, 24, 27, 0.5);
-}
-
-.lotsofloot-blacklist-count {
-    color: var(--spt-text-muted);
-    font-size: 0.72rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.lotsofloot-blacklist-items {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    padding: 0 10px 8px 12px;
-}
-
-/* A container with a lot of blocked items must wrap, never widen the panel */
-.lotsofloot-blacklist-items > .mud-chipset {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.lotsofloot-blacklist-empty {
-    color: var(--spt-text-muted);
-    font-size: 0.78rem;
-}
-
-.lotsofloot-blacklist-add {
-    display: flex;
-    flex: 0 1 260px;
-    align-items: center;
-    gap: 4px;
-    min-width: 190px;
-}
-
-.lotsofloot-kind-changed {
-    border-color: rgba(250, 204, 21, 0.4);
-    background: var(--lotsofloot-yellow-soft);
-    color: var(--spt-accent);
-}
-
-@media (max-width: 900px) {
-    .lotsofloot-dict-head,
-    .lotsofloot-dict-row,
-    .lotsofloot-dict-row-new {
-        grid-template-columns: minmax(0, 1fr) 110px var(--lotsofloot-action-col);
-    }
-
-    .lotsofloot-dict-limits .lotsofloot-dict-head,
-    .lotsofloot-dict-limits .lotsofloot-dict-row,
-    .lotsofloot-dict-limits .lotsofloot-dict-row-new {
-        grid-template-columns: minmax(0, 1fr) 84px 84px var(--lotsofloot-action-col);
-    }
-
-    /* The id column is the first thing to go when space runs out. */
-    .lotsofloot-dict-id,
-    .lotsofloot-dict-head > span:nth-child(2) {
-        display: none;
-    }
-}
-
-/* Release timeline on the landing page. */
-.lotsofloot-update-banner {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    border-color: rgba(250, 204, 21, 0.4) !important;
-    background: linear-gradient(135deg, var(--lotsofloot-yellow-soft), var(--lotsofloot-panel-bg)) !important;
-}
-
-.lotsofloot-update-banner > div {
-    display: grid;
-    flex: 1;
-}
-
-.lotsofloot-update-banner > div > strong {
-    font-size: 1rem;
-}
-
-.lotsofloot-update-banner > div > span {
-    color: var(--spt-text-muted);
-    font-size: 0.82rem;
-}
-
-.lotsofloot-release-status {
-    display: flex;
-    align-items: center;
     gap: 12px;
-    color: var(--spt-text-muted);
-    font-size: 0.86rem;
 }
 
-.lotsofloot-timeline {
-    display: grid;
-    gap: 14px;
+.lotsofloot-page .mud-expand-panel {
     margin: 0;
-    padding: 0 0 0 22px;
-    list-style: none;
+    overflow: hidden;
+    border: 1px solid var(--lotsofloot-border);
+    border-radius: 10px;
+    background: var(--lotsofloot-card);
+    box-shadow: none;
 }
 
-.lotsofloot-timeline-item {
-    position: relative;
+.lotsofloot-page .mud-expand-panel-header.mud-expand-panel-header-gutters {
+    min-height: 48px;
+    padding: 0 8px 0 14px;
 }
 
-/* The rail is drawn per item so it stops cleanly at the last card. */
-.lotsofloot-timeline-item::before {
-    content: "";
-    position: absolute;
-    top: 22px;
-    bottom: -20px;
-    left: -14px;
-    width: 2px;
-    background: var(--spt-border);
+.lotsofloot-page .mud-expand-panel-header:hover {
+    background: var(--lotsofloot-hover);
 }
 
-.lotsofloot-timeline-item:last-child::before {
-    display: none;
+.lotsofloot-page .mud-expand-panel.mud-panel-expanded > .mud-expand-panel-header {
+    border-bottom: 1px solid var(--lotsofloot-border);
 }
 
-.lotsofloot-timeline-marker {
-    position: absolute;
-    top: 15px;
-    left: -19px;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--spt-border);
-    border-radius: 50%;
-    background: var(--spt-bg, #09090b);
-}
-
-.lotsofloot-timeline-item-current .lotsofloot-timeline-marker {
-    border-color: var(--spt-accent);
-    background: var(--spt-accent);
-}
-
-.lotsofloot-timeline-card {
-    padding: 14px 16px;
-}
-
-.lotsofloot-timeline-item-current .lotsofloot-timeline-card {
-    border-color: rgba(250, 204, 21, 0.36);
-}
-
-.lotsofloot-timeline-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.lotsofloot-timeline-header > div:first-child {
-    display: grid;
-}
-
-.lotsofloot-timeline-header strong {
-    font-size: 0.98rem;
-}
-
-.lotsofloot-timeline-header span {
-    color: var(--spt-text-muted);
-    font-size: 0.76rem;
-}
-
-.lotsofloot-timeline-tags {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.lotsofloot-release-heading {
-    margin: 12px 0 4px;
-    color: var(--spt-text);
-    font-size: 0.84rem;
-    font-weight: 800;
-}
-
-.lotsofloot-release-text,
-.lotsofloot-release-empty {
-    margin: 6px 0 0;
-    color: var(--spt-text-muted);
-    font-size: 0.84rem;
-    line-height: 1.55;
-}
-
-.lotsofloot-release-list {
-    margin: 6px 0 0;
-    padding-left: 18px;
-    color: var(--spt-text-muted);
-    font-size: 0.84rem;
-    line-height: 1.6;
-}
-
-.lotsofloot-timeline-card a {
-    color: var(--spt-accent);
-    text-decoration: none;
-    word-break: break-word;
-}
-
-.lotsofloot-timeline-card a:hover,
-.lotsofloot-timeline-card a:focus-visible {
-    text-decoration: underline;
-}
-
-/* SIC ConfigJsonValueEditor-style primitive cards. */
-.lotsofloot-option {
-    display: grid;
-    grid-template-columns: minmax(170px, 300px) minmax(0, 1fr);
-    gap: 12px;
-    align-items: center;
-    min-height: 54px;
-    padding: 11px 12px;
-    border: 1px solid rgba(39, 39, 42, 0.98);
-    border-radius: var(--spt-radius);
-    background:
-        linear-gradient(90deg, rgba(24, 24, 27, 0.72), rgba(24, 24, 27, 0.42)),
-        var(--lotsofloot-card-bg);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
-}
-
-.lotsofloot-option-boolean {
-    box-shadow: inset 3px 0 0 rgba(250, 204, 21, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-.lotsofloot-option-number {
-    box-shadow: inset 3px 0 0 rgba(34, 197, 94, 0.74), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-.lotsofloot-option:hover,
-.lotsofloot-option:focus-within {
-    transform: translateY(-1px);
-    border-color: rgba(82, 82, 91, 0.95);
-    background: rgba(24, 24, 27, 0.72);
-}
-
-.lotsofloot-option-meta {
-    display: grid;
-    min-width: 0;
-    gap: 5px;
-}
-
-.lotsofloot-option-title-row,
-.lotsofloot-collection-summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-}
-
-.lotsofloot-option-title {
-    color: var(--spt-text);
-    font-weight: 700;
-    line-height: 1.3;
-    word-break: break-word;
-}
-
-.lotsofloot-warning-trigger {
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
+.lotsofloot-page .mud-expand-panel-content.mud-expand-panel-gutters {
     padding: 0;
-    border: 1px solid rgba(250, 204, 21, 0.48);
-    border-radius: 6px;
-    color: var(--spt-accent);
-    background: var(--lotsofloot-yellow-soft);
-    cursor: help;
-    transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
-.lotsofloot-warning-trigger:hover,
-.lotsofloot-warning-trigger:focus-visible {
-    border-color: var(--spt-accent);
-    background: rgba(250, 204, 21, 0.18);
-    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
-    outline: none;
-}
-
-.lotsofloot-warning-tooltip {
-    display: grid;
-    gap: 5px;
-    width: min(360px, calc(100vw - 32px));
-    padding: 10px 12px;
-    border: 1px solid rgba(250, 204, 21, 0.62);
-    border-radius: 6px;
-    color: #f8fafc;
-    background: rgba(24, 24, 27, 0.98);
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
-    font-size: 0.82rem;
-    line-height: 1.45;
-    text-align: left;
-    white-space: normal;
-}
-
-.lotsofloot-warning-tooltip strong {
-    color: var(--spt-accent);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.lotsofloot-option-description {
-    color: var(--spt-text-muted) !important;
-    line-height: 1.35;
-}
-
-.lotsofloot-kind {
-    width: max-content;
-    max-width: 100%;
-    padding: 3px 7px;
-    border: 1px solid rgba(63, 63, 70, 0.74);
-    border-radius: 999px;
-    color: #d4d4d8;
-    background: rgba(39, 39, 42, 0.72);
-    font-size: 0.68rem;
-    font-weight: 800;
-    line-height: 1;
-    text-transform: uppercase;
-}
-
-.lotsofloot-kind-boolean {
-    border-color: rgba(250, 204, 21, 0.38);
-    color: #fde047;
-    background: var(--lotsofloot-yellow-soft);
-}
-
-.lotsofloot-kind-number {
-    border-color: rgba(34, 197, 94, 0.34);
-    color: #86efac;
-    background: var(--lotsofloot-green-soft);
-}
-
-.lotsofloot-kind-object {
-    border-color: rgba(56, 189, 248, 0.34);
-    color: #7dd3fc;
-    background: var(--lotsofloot-blue-soft);
-}
-
-.lotsofloot-option-editor {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
-    align-items: center;
-}
-
-.lotsofloot-switch-field {
+.lotsofloot-panel-title {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 42px;
-    color: #d4d4d8;
+    font-size: 14px;
     font-weight: 700;
 }
 
-.lotsofloot-option-actions {
-    min-width: 42px;
+.lotsofloot-page .mud-input-control {
+    margin: 0;
 }
 
-.lotsofloot-number-input input {
-    font-family: Consolas, "Liberation Mono", monospace;
+.lotsofloot-page .mud-input,
+.lotsofloot-page .mud-select {
+    color: var(--lotsofloot-text);
 }
 
-/* Object/dictionary blocks follow SIC's object summary and nested row treatment. */
-.lotsofloot-collection-header {
-    display: grid;
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid rgba(63, 63, 70, 0.62);
-    border-radius: var(--spt-radius);
-    background: rgba(3, 7, 18, 0.2);
-}
-
-.lotsofloot-collection-summary {
-    color: var(--spt-text-muted);
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-
-.lotsofloot-dictionary-row {
-    border: 1px solid rgba(39, 39, 42, 0.98) !important;
-    border-radius: var(--spt-radius) !important;
-    background: rgba(3, 7, 18, 0.3) !important;
-    box-shadow: inset 3px 0 0 rgba(56, 189, 248, 0.5);
-    transition: border-color 160ms ease, background 160ms ease;
-}
-
-.lotsofloot-dictionary-row:hover,
-.lotsofloot-dictionary-row:focus-within {
-    border-color: rgba(82, 82, 91, 0.95) !important;
-    background: rgba(24, 24, 27, 0.55) !important;
-}
-
-.lotsofloot-dictionary-row-changed {
-    border-color: rgba(250, 204, 21, 0.52) !important;
-    box-shadow: inset 3px 0 0 rgba(250, 204, 21, 0.82);
-}
-
-/* Location labels were previously plain divider bars; present them as SIC section summaries. */
-.lotsofloot-page .mud-grid > .mud-grid-item-xs-12 > .mud-paper.align-center.mud-width-full.ma-1 {
-    margin-top: 14px !important;
-    padding: 10px 12px;
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    border-radius: var(--spt-radius);
-    background: linear-gradient(90deg, rgba(14, 116, 144, 0.18), rgba(3, 7, 18, 0.34));
-}
-
-.lotsofloot-page .mud-grid > .mud-grid-item-xs-12 > .mud-paper.align-center.mud-width-full.ma-1 .mud-typography {
-    color: var(--spt-text);
-    font-weight: 800;
-}
-
-.lotsofloot-page .mud-grid > .mud-grid-item-xs-12 > .mud-paper.align-center.mud-width-full.ma-1 .mud-divider {
-    display: none;
-}
-
-.lotsofloot-content > *,
-.lotsofloot-page .mud-grid-item {
-    min-width: 0;
-}
-
-.lotsofloot-page .mud-button-root {
-    font-weight: 700;
-    letter-spacing: 0;
-    text-transform: none;
-}
-
-.lotsofloot-page .mud-button-filled-warning {
-    color: #111827;
+.lotsofloot-page .mud-input.mud-input-outlined {
+    border-radius: 8px;
+    min-height: 36px;
+    background: var(--lotsofloot-control);
+    font-family: inherit;
+    font-size: 13px;
 }
 
 .lotsofloot-page .mud-input-outlined-border {
-    border-color: var(--spt-border-strong) !important;
+    border-radius: 8px !important;
+    border-color: var(--lotsofloot-control-border) !important;
 }
 
 .lotsofloot-page .mud-input:hover .mud-input-outlined-border {
     border-color: #52525b !important;
 }
 
-.lotsofloot-page .mud-input.mud-input-focused .mud-input-outlined-border {
-    border-color: var(--spt-info) !important;
+.lotsofloot-page .mud-input.mud-input-outlined:focus-within > .mud-input-outlined-border {
+    border-width: 1px;
+    border-color: var(--lotsofloot-info) !important;
 }
 
-.lotsofloot-page .mud-expand-panel {
-    overflow: hidden;
-    border: 1px solid rgba(63, 63, 70, 0.76);
-    border-radius: var(--spt-radius);
-    background: var(--lotsofloot-panel-bg);
+.lotsofloot-page .mud-input-error .mud-input-outlined-border {
+    border-color: #f87171 !important;
 }
 
-.lotsofloot-page .mud-expand-panel-header {
-    min-height: 52px;
-    background: rgba(24, 24, 27, 0.72);
+/* Dense MudBlazor inputs are 40px tall and the buttons beside them 36px */
+.lotsofloot-page .mud-input > input.mud-input-root-outlined.mud-input-root-margin-dense,
+.lotsofloot-page div.mud-input-slot.mud-input-root-outlined.mud-input-root-margin-dense {
+    padding-top: 9px;
+    padding-bottom: 9px;
 }
 
-.lotsofloot-page .mud-expand-panel-text {
-    color: var(--spt-text);
-    font-weight: 800;
+.lotsofloot-page .mud-input-label,
+.lotsofloot-page .mud-input-adornment .mud-icon-root {
+    color: var(--lotsofloot-muted) !important;
 }
 
-@media (max-width: 800px) {
-    .lotsofloot-dashboard-grid {
-        grid-template-columns: 1fr;
+/* Search results and dropdowns render outside the page */
+.lotsofloot-popover .mud-list-item {
+    font-family: Inter, var(--spt-font);
+    font-size: 13px;
+}
+
+.lotsofloot-popover .mud-list-item .mud-typography {
+    font: inherit;
+}
+
+/* Item names in a list look like text until the mouse is on them */
+.lotsofloot-dict-body .mud-autocomplete .mud-input.mud-input-outlined {
+    background: transparent;
+}
+
+.lotsofloot-dict-body .mud-autocomplete .mud-input:not(:hover):not(:focus-within) .mud-input-outlined-border {
+    border-color: transparent !important;
+}
+
+@media (max-width: 1000px) {
+    .lotsofloot-page {
+        --lotsofloot-gutter: 24px;
     }
 
-    .lotsofloot-home-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .lotsofloot-dict-head,
+    .lotsofloot-dict-row {
+        grid-template-columns: minmax(0, 1fr) 100px 64px;
     }
 
-    .lotsofloot-option {
-        grid-template-columns: 1fr;
-        gap: 12px;
+    .lotsofloot-blacklist {
+        grid-template-columns: 210px minmax(0, 1fr);
+    }
+
+    .lotsofloot-blacklist-items li,
+    .lotsofloot-blacklist-new {
+        grid-template-columns: minmax(0, 1fr) 32px;
+    }
+
+    .lotsofloot-dict-limits .lotsofloot-dict-head,
+    .lotsofloot-dict-limits .lotsofloot-dict-row {
+        grid-template-columns: minmax(0, 1fr) 80px 80px 64px;
+    }
+
+    .lotsofloot-dict-id,
+    .lotsofloot-dict-head > span:nth-child(2) {
+        display: none;
     }
 }
 
 @media (max-width: 720px) {
-    .lotsofloot-container {
-        padding: 12px !important;
+    .lotsofloot-page {
+        --lotsofloot-gutter: 16px;
     }
 
-    .lotsofloot-header {
+    .lotsofloot-bar {
         position: static;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding-bottom: 10px;
     }
 
-    .lotsofloot-toolbar,
-    .lotsofloot-nav,
-    .lotsofloot-actions {
-        width: 100%;
-        flex-direction: column !important;
-        align-items: stretch !important;
+    .lotsofloot-tab {
+        min-height: 40px;
     }
 
-    .lotsofloot-option-editor {
-        grid-template-columns: 1fr;
+    .lotsofloot-filter {
+        top: 0;
     }
 
     .lotsofloot-home-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .lotsofloot-generation-stats {
-        grid-template-columns: 1fr;
+    .lotsofloot-field {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
     }
 
-    .lotsofloot-section-heading {
-        align-items: flex-end;
+    .lotsofloot-field-control {
+        justify-content: flex-start;
     }
 
+    .lotsofloot-collection-head {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .lotsofloot-blacklist {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lotsofloot-blacklist-side {
+        border-right: 0;
+        border-bottom: 1px solid var(--lotsofloot-border);
+    }
 }

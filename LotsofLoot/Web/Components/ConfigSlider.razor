@@ -4,52 +4,25 @@
 
 @if (MatchesFilter)
 {
-    <MudItem xs="12">
-        <div class="lotsofloot-option lotsofloot-option-number">
-            <div class="lotsofloot-option-meta">
-                <div class="lotsofloot-option-title-row">
-                    @if (!string.IsNullOrEmpty(WarningText))
-                    {
-                        <ConfigWarning Text="@WarningText" />
-                    }
-                    <MudTooltip Text="@Tooltip" Color="Color.Info" Arrow="true">
-                        <MudText Typo="Typo.caption" Class="lotsofloot-option-title">@Label</MudText>
-                    </MudTooltip>
-                </div>
-                <span class="lotsofloot-kind lotsofloot-kind-number">Number</span>
-            </div>
-
-            <div class="lotsofloot-option-editor">
-                <MudNumericField T="SliderType"
-                                 Value="Value"
-                                 ValueChanged="OnValueChanged"
-                                 Min="Min"
-                                 Max="Max"
-                                 Step="Steps"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense"
-                                 Class="lotsofloot-number-input" />
-                <div class="lotsofloot-option-actions">
-                    @if (ShowUndo && IsChanged)
-                    {
-                        <MudTooltip Text="Undo change">
-                            <MudIconButton Icon="@Icons.Material.Filled.Undo" OnClick="Undo" Variant="Variant.Outlined"
-                                           Color="Color.Secondary" Size="Size.Small" aria-label="Undo change" />
-                        </MudTooltip>
-                    }
-                    else if (ShowDefault && !EqualityComparer<SliderType>.Default.Equals(Value, DefaultValue))
-                    {
-                        <MudTooltip Text="Reset to default">
-                            <MudIconButton Icon="@Icons.Material.Filled.RestartAlt" OnClick="SetDefault" Variant="Variant.Outlined"
-                                           Color="Color.Secondary" Size="Size.Small" aria-label="Reset to default" />
-                        </MudTooltip>
-                    }
-                </div>
-            </div>
-        </div>
-    </MudItem>
-
-    
+    <SettingRow Label="@Label"
+                Description="@Tooltip"
+                HideDescription="@HideDescription"
+                WarningText="@WarningText"
+                IsChanged="@(ShowUndo && IsChanged)"
+                IsDefault="@(!ShowDefault || EqualityComparer<SliderType>.Default.Equals(Value, DefaultValue))"
+                OnUndo="Undo"
+                OnReset="SetDefault">
+        <MudNumericField T="SliderType"
+                         Value="Value"
+                         ValueChanged="OnValueChanged"
+                         Min="Min"
+                         Max="Max"
+                         Step="Steps"
+                         Variant="Variant.Outlined"
+                         Margin="Margin.Dense"
+                         Class="lotsofloot-number-input"
+                         aria-label="@Label" />
+    </SettingRow>
 }
 
 @code {
@@ -58,6 +31,9 @@
     [Parameter] public required string Label { get; set; }
     [Parameter] public string? Tooltip { get; set; }
     [Parameter] public string? WarningText { get; set; }
+
+    /// <summary>Shows the tooltip only while the mouse is on the name</summary>
+    [Parameter] public bool HideDescription { get; set; }
 
     [Parameter] public required SliderType Value { get; set; }
     [Parameter] public EventCallback<SliderType> ValueChanged { get; set; }

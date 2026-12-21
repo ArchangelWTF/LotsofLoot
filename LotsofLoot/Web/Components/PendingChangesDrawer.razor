@@ -14,11 +14,8 @@
 <aside class="@(Open ? "lotsofloot-drawer lotsofloot-drawer-open" : "lotsofloot-drawer")" aria-hidden="@(!Open)">
     <div class="lotsofloot-drawer-inner">
         <div class="lotsofloot-drawer-head">
-            <div>
-                <MudText Typo="Typo.overline" Class="spt-kicker">Unsaved</MudText>
-                <MudText Typo="Typo.h6">Pending changes</MudText>
-            </div>
-            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="Close" />
+            <h2 class="lotsofloot-h2">Unsaved changes</h2>
+            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="Close" aria-label="Close" />
         </div>
 
         @if (Changes.Count == 0)
@@ -37,7 +34,7 @@
                         </div>
                         <MudIconButton Icon="@Icons.Material.Filled.Undo"
                                        Size="Size.Small"
-                                       Color="Color.Secondary"
+                                       Color="Color.Info"
                                        Title="Revert this setting"
                                        OnClick="@(() => Revert(change))" />
                     </li>

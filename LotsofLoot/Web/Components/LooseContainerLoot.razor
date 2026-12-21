@@ -3,7 +3,7 @@
 
 <ConfigSlider SliderType="double" Key="Loot.LooseContainer.LootInContainerModifier"
               Label="Loot in container multiplier"
-              Tooltip="Changes the max amount of items spawned in Loose Containers (things like item cases, docs cases and such.. Setting this to 0 will turn this behavior off.)"
+              Tooltip="Changes how many items can spawn inside loose containers such as item cases and documents cases. 0 keeps them empty"
               @bind-Value="configService.EditablePresetHolder.presetConfig.LootinLooseContainer.LootInContainerModifier"
               OriginalValue="configService.LotsofLootPresetConfig.LootinLooseContainer.LootInContainerModifier"
               Min="0.0"
@@ -13,7 +13,7 @@
 
 <ConfigSlider SliderType="double" Key="Loot.LooseContainer.LootInBackpackModifier"
               Label="Loot in backpack multiplier"
-              Tooltip="Changes the max amount of items spawned in Backpacks that are spawned in the world (Setting this to 0 will turn this off.)"
+              Tooltip="Changes how many items can spawn inside loose backpacks. 0 keeps them empty"
               @bind-Value="configService.EditablePresetHolder.presetConfig.LootinLooseContainer.LootInBackpackModifier"
               OriginalValue="configService.LotsofLootPresetConfig.LootinLooseContainer.LootInBackpackModifier"
               Min="0.0"

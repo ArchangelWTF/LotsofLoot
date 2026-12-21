@@ -7,12 +7,11 @@
 {
     <div class="lotsofloot-modal-scrim" @onclick="Cancel"></div>
 
-    <div class="lotsofloot-modal spt-panel" role="dialog" aria-modal="true" aria-labelledby="new-preset-heading">
-        <MudText Typo="Typo.overline" Class="spt-kicker">Presets</MudText>
-        <MudText Typo="Typo.h6" Id="new-preset-heading">Copy to new preset</MudText>
-        <MudText Typo="Typo.body2" Class="lotsofloot-option-description">
+    <div class="lotsofloot-modal" role="dialog" aria-modal="true" aria-labelledby="new-preset-heading">
+        <h2 id="new-preset-heading" class="lotsofloot-h2">Copy to new preset</h2>
+        <p class="lotsofloot-lead">
             Copies everything currently on screen, including unsaved changes, into a new preset and switches to it.
-        </MudText>
+        </p>
 
         <MudTextField T="string"
                       Label="Preset name"
@@ -27,14 +26,11 @@
                       OnKeyDown="OnKeyDown" />
 
         <div class="lotsofloot-modal-actions">
-            <MudButton OnClick="Cancel" Variant="Variant.Text" Color="Color.Secondary" Disabled="@isSaving">Cancel</MudButton>
-            <MudButton OnClick="Confirm"
-                       Variant="Variant.Filled"
-                       Color="Color.Warning"
-                       StartIcon="@Icons.Material.Filled.ContentCopy"
-                       Disabled="@(isSaving || Validation is not null || string.IsNullOrWhiteSpace(name))">
-                @(isSaving ? "Creating..." : "Create preset")
-            </MudButton>
+            <button type="button" class="lotsofloot-btn" disabled="@isSaving" @onclick="Cancel">Cancel</button>
+            <button type="button"
+                    class="lotsofloot-btn lotsofloot-btn-primary"
+                    disabled="@(isSaving || Validation is not null || string.IsNullOrWhiteSpace(name))"
+                    @onclick="Confirm">@(isSaving ? "Creating..." : "Create preset")</button>
         </div>
     </div>
 }

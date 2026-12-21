@@ -9,79 +9,55 @@
 <PageTitle>Home - Lots of Loot Redux</PageTitle>
 
 <LotsofLootLayout>
-    <MudPaper Elevation="0" Class="lotsofloot-dashboard-hero spt-panel pa-5">
-        <div>
-            <MudText Typo="Typo.overline" Class="spt-kicker">Loot configuration</MudText>
-            <MudText Typo="Typo.h2" Class="spt-title">Lots of Loot Redux</MudText>
-        </div>
-    </MudPaper>
-
     @if (ReleaseService.UpdateAvailable && ReleaseService.LatestStable is { } latest)
     {
-        <MudPaper Elevation="0" Class="lotsofloot-update-banner spt-panel pa-4">
-            <MudIcon Icon="@Icons.Material.Filled.SystemUpdateAlt" Color="Color.Warning" Size="Size.Large" />
+        <div class="lotsofloot-alert lotsofloot-update-banner">
             <div>
                 <strong>@latest.DisplayTitle is available</strong>
                 <span>You are running v@(ConfigService.ModMetadata.Version).</span>
             </div>
             @if (!string.IsNullOrEmpty(latest.HtmlUrl))
             {
-                <MudButton Href="@latest.HtmlUrl" Target="_blank" Variant="Variant.Filled" Color="Color.Warning"
-                           EndIcon="@Icons.Material.Filled.OpenInNew">Get it</MudButton>
+                <a class="lotsofloot-btn lotsofloot-btn-primary" href="@latest.HtmlUrl" target="_blank" rel="noopener noreferrer">Get it</a>
             }
-        </MudPaper>
+        </div>
     }
 
-    <nav class="lotsofloot-home-grid" aria-label="Lots of Loot pages">
-        <a class="lotsofloot-home-link spt-card" href="/lotsofloot/settings/presets">
-            <span class="lotsofloot-home-link-icon"><MudIcon Icon="@Icons.Material.Filled.Bookmarks" /></span>
-            <span class="lotsofloot-home-link-copy"><strong>Presets</strong><span>Load and manage complete configurations.</span></span>
-            <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Class="lotsofloot-home-link-arrow" />
+    <nav class="lotsofloot-home-grid" aria-label="Settings pages">
+        <a class="lotsofloot-link-card" href="/lotsofloot/settings/presets">
+            <span class="lotsofloot-link-card-icon"><MudIcon Icon="@Icons.Material.Filled.Bookmarks" /></span>
+            <span class="lotsofloot-link-card-text"><strong>Presets</strong><span>Load a preset, copy one or pick a random one per raid.</span></span>
         </a>
-        <a class="lotsofloot-home-link spt-card" href="/lotsofloot/settings/general">
-            <span class="lotsofloot-home-link-icon"><MudIcon Icon="@Icons.Material.Filled.Tune" /></span>
-            <span class="lotsofloot-home-link-copy"><strong>General settings</strong><span>Control global spawning behavior.</span></span>
-            <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Class="lotsofloot-home-link-arrow" />
+        <a class="lotsofloot-link-card" href="/lotsofloot/settings/general">
+            <span class="lotsofloot-link-card-icon"><MudIcon Icon="@Icons.Material.Filled.Tune" /></span>
+            <span class="lotsofloot-link-card-text"><strong>General</strong><span>Settings that apply to every map.</span></span>
         </a>
-        <a class="lotsofloot-home-link spt-card" href="/lotsofloot/settings/loot">
-            <span class="lotsofloot-home-link-icon"><MudIcon Icon="@Icons.Material.Filled.Inventory2" /></span>
-            <span class="lotsofloot-home-link-copy"><strong>Loot settings</strong><span>Tune locations, rooms, and containers.</span></span>
-            <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Class="lotsofloot-home-link-arrow" />
+        <a class="lotsofloot-link-card" href="/lotsofloot/settings/loot">
+            <span class="lotsofloot-link-card-icon"><MudIcon Icon="@Icons.Material.Filled.Inventory2" /></span>
+            <span class="lotsofloot-link-card-text"><strong>Loot</strong><span>Loot amounts per map, special rooms and loose containers.</span></span>
         </a>
-        <a class="lotsofloot-home-link spt-card" href="/lotsofloot/settings/pools">
-            <span class="lotsofloot-home-link-icon"><MudIcon Icon="@Icons.Material.Filled.Casino" /></span>
-            <span class="lotsofloot-home-link-copy"><strong>Pools &amp; containers</strong><span>Bias spawn pools and static containers.</span></span>
-            <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Class="lotsofloot-home-link-arrow" />
+        <a class="lotsofloot-link-card" href="/lotsofloot/settings/pools">
+            <span class="lotsofloot-link-card-icon"><MudIcon Icon="@Icons.Material.Filled.Casino" /></span>
+            <span class="lotsofloot-link-card-text"><strong>Pools &amp; containers</strong><span>Change the odds of items, groups and static containers.</span></span>
         </a>
     </nav>
 
-    <section aria-labelledby="release-timeline-heading">
+    <section class="lotsofloot-section" aria-labelledby="release-timeline-heading">
         <div class="lotsofloot-section-heading">
-            <div>
-                <MudText Typo="Typo.overline" Class="spt-kicker">What's new</MudText>
-                <MudText Typo="Typo.h5" Id="release-timeline-heading">Updates</MudText>
-            </div>
-            <MudButton OnClick="OnRefreshClicked"
-                       Disabled="@(ReleaseService.State == ReleaseFeedState.Loading)"
-                       Variant="Variant.Text"
-                       Color="Color.Secondary"
-                       Size="Size.Small"
-                       StartIcon="@Icons.Material.Filled.Refresh">Refresh</MudButton>
+            <h2 id="release-timeline-heading" class="lotsofloot-section-title">Updates</h2>
+            <button type="button"
+                    class="lotsofloot-btn lotsofloot-btn-small"
+                    disabled="@(ReleaseService.State == ReleaseFeedState.Loading)"
+                    @onclick="OnRefreshClicked">Refresh</button>
         </div>
 
         @if (ReleaseService.State == ReleaseFeedState.Loading && ReleaseService.Releases.Count == 0)
         {
-            <MudPaper Elevation="0" Class="spt-panel pa-4 lotsofloot-release-status">
-                <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Warning" />
-                <span>Checking GitHub for releases...</span>
-            </MudPaper>
+            <p class="lotsofloot-lead">Checking GitHub for releases...</p>
         }
         else if (ReleaseService.State == ReleaseFeedState.Unavailable)
         {
-            <MudPaper Elevation="0" Class="spt-panel pa-4 lotsofloot-release-status">
-                <MudIcon Icon="@Icons.Material.Filled.CloudOff" Color="Color.Default" />
-                <span>Couldn't reach GitHub. Release history will show up once this server is online.</span>
-            </MudPaper>
+            <p class="lotsofloot-lead">Couldn't reach GitHub. Updates show up here once this server is online.</p>
         }
         else
         {
@@ -90,7 +66,7 @@
                 {
                     <li class="@TimelineItemClass(release)">
                         <span class="lotsofloot-timeline-marker"></span>
-                        <div class="lotsofloot-timeline-card spt-card">
+                        <div class="lotsofloot-card lotsofloot-timeline-card">
                             <div class="lotsofloot-timeline-header">
                                 <div>
                                     <strong>@release.DisplayTitle</strong>
@@ -100,19 +76,16 @@
                                     @foreach (var tag in ReleaseDirectives.ParseCompatibility(release.Body))
                                     {
                                         var matches = GitHubReleaseService.MatchesRunningPlatform(tag);
-                                        <MudChip T="string"
-                                                 Size="Size.Small"
-                                                 Color="@(matches ? Color.Success : Color.Default)"
-                                                 Variant="Variant.Outlined"
-                                                 Title="@(matches ? "Matches the server you are running" : null)">@tag.Text</MudChip>
+                                        <span class="@(matches ? "lotsofloot-tag lotsofloot-tag-good" : "lotsofloot-tag")"
+                                              title="@(matches ? "Matches the server you are running" : null)">@tag.Text</span>
                                     }
                                     @if (IsRunningVersion(release))
                                     {
-                                        <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined">Running</MudChip>
+                                        <span class="lotsofloot-tag lotsofloot-tag-good">Running</span>
                                     }
                                     @if (release.Prerelease)
                                     {
-                                        <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Outlined">Pre-release</MudChip>
+                                        <span class="lotsofloot-tag">Pre-release</span>
                                     }
                                     @if (!string.IsNullOrEmpty(release.HtmlUrl))
                                     {
@@ -128,7 +101,6 @@
             </ol>
         }
     </section>
-
 </LotsofLootLayout>
 
 @code {

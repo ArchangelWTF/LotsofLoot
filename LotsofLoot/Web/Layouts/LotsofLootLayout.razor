@@ -1,17 +1,14 @@
 <HeadContent>
-    <link href="/LotsofLoot/css/lotsofloot.css" rel="stylesheet" />
+    @* The version in the address stops browsers from using an old copy of the stylesheet after an update *@
+    <link href="@($"/LotsofLoot/css/lotsofloot.css?v={BuildInfo.Version}")" rel="stylesheet" />
 </HeadContent>
 
-<div class="lotsofloot-page spt-page">
-    <MudContainer MaxWidth="MaxWidth.False" Class="lotsofloot-container pa-6">
-        <MudPaper Elevation="0" Class="lotsofloot-header spt-panel pa-3">
-            <Appbar MenuItems="MenuItems" @bind-DrawerOpen="drawerOpen" />
-        </MudPaper>
+<div class="lotsofloot-page">
+    <Appbar MenuItems="MenuItems" @bind-DrawerOpen="drawerOpen" />
 
-        <div class="lotsofloot-content">
-            @ChildContent
-        </div>
-    </MudContainer>
+    <div class="lotsofloot-content">
+        @ChildContent
+    </div>
 
     <PendingChangesDrawer @bind-Open="drawerOpen" />
 </div>
@@ -24,18 +21,10 @@
 
     private static readonly IReadOnlyList<NavItem> MenuItems =
     [
-        new() { Title = "Home", Href = "/lotsofloot", BasePage = BasePage.Home },
-        new()
-        {
-            Title = "Settings",
-            BasePage = BasePage.Settings,
-            Children =
-            [
-                new() { Title = "Presets", Href = "/lotsofloot/settings/presets", BasePage = BasePage.Settings },
-                new() { Title = "General", Href = "/lotsofloot/settings/general", BasePage = BasePage.Settings },
-                new() { Title = "Loot", Href = "/lotsofloot/settings/loot", BasePage = BasePage.Settings },
-                new() { Title = "Pools & Containers", Href = "/lotsofloot/settings/pools", BasePage = BasePage.Settings },
-            ]
-        },
+        new("Home", "/lotsofloot"),
+        new("Presets", "/lotsofloot/settings/presets"),
+        new("General", "/lotsofloot/settings/general"),
+        new("Loot", "/lotsofloot/settings/loot"),
+        new("Pools & containers", "/lotsofloot/settings/pools"),
     ];
 }

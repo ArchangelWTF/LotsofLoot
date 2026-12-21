@@ -4,24 +4,16 @@
 
 @if (MatchesFilter)
 {
-    <MudItem xs="12">
-        <div class="lotsofloot-collection-header">
-            <div class="lotsofloot-option-title-row">
-                @if (!string.IsNullOrEmpty(WarningText))
-                {
-                    <ConfigWarning Text="@WarningText" />
-                }
-                <MudText Typo="Typo.h6">@Label</MudText>
-            </div>
-            <MudText Typo="Typo.body2" Class="lotsofloot-option-description">@Tooltip</MudText>
-            <div class="lotsofloot-collection-summary">
-                <span class="lotsofloot-kind lotsofloot-kind-object">Object</span>
-                <span>@Value.Count container@(Value.Count == 1 ? string.Empty : "s")</span>
-            </div>
-        </div>
-    </MudItem>
+    <section class="lotsofloot-collection">
+        <CollectionHeader Label="@Label"
+                          Description="@Tooltip"
+                          WarningText="@WarningText"
+                          Summary="@($"{Value.Count} container{(Value.Count == 1 ? string.Empty : "s")}")"
+                          IsChanged="@(!DictionariesEqual(Value, OriginalValue))"
+                          IsDefault="@DictionariesEqual(Value, DefaultValue)"
+                          OnUndo="Undo"
+                          OnReset="SetDefault" />
 
-    <MudItem xs="12">
         <div class="lotsofloot-dict lotsofloot-dict-limits">
             <div class="lotsofloot-dict-head">
                 <span>Container</span>
@@ -38,6 +30,7 @@
                     var limit = kvp.Value;
                     <div class="@(IsItemChanged(currentKey) ? "lotsofloot-dict-row lotsofloot-dict-row-changed" : "lotsofloot-dict-row")">
                         <MudAutocomplete T="string"
+                                         PopoverClass="lotsofloot-popover"
                                          Value="@currentKey"
                                          ValueChanged="@(newKeyValue => OnKeyChanged(currentKey, newKeyValue))"
                                          SearchFunc="@SearchLocaleKeys"
@@ -70,7 +63,7 @@
                                          Variant="Variant.Outlined"
                                          Margin="Margin.Dense" />
                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                       Color="Color.Error"
+                                       Class="lotsofloot-remove"
                                        Size="Size.Small"
                                        Title="Remove"
                                        OnClick="@(() => RemoveItem(currentKey))" />
@@ -80,6 +73,7 @@
 
             <div class="lotsofloot-dict-row lotsofloot-dict-row-new">
                 <MudAutocomplete T="string"
+                                 PopoverClass="lotsofloot-popover"
                                  Placeholder="Add a container..."
                                  Value="@newKey"
                                  ValueChanged="@(value => newKey = value)"
@@ -98,32 +92,10 @@
                                  @bind-Value="newKeys" Variant="Variant.Outlined" Margin="Margin.Dense" />
                 <MudNumericField T="int?" Placeholder="Any" Min="0" HideSpinButtons="true" Clearable="true"
                                  @bind-Value="newKeycards" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                <MudButton OnClick="AddItem"
-                           Variant="Variant.Filled"
-                           Color="Color.Warning"
-                           StartIcon="@Icons.Material.Filled.Add"
-                           Size="Size.Small"
-                           Disabled="@(!IsValidNewKey)">
-                    Add
-                </MudButton>
+                <button type="button" class="lotsofloot-btn lotsofloot-btn-accent" disabled="@(!IsValidNewKey)" @onclick="AddItem">Add</button>
             </div>
         </div>
-    </MudItem>
-
-    <MudItem xs="12" Class="d-flex justify-end gap-2">
-        @if (!DictionariesEqual(Value, OriginalValue))
-        {
-            <MudButton OnClick="Undo" Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Undo">
-                Undo All
-            </MudButton>
-        }
-        @if (!DictionariesEqual(Value, DefaultValue))
-        {
-            <MudButton OnClick="SetDefault" Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.RestartAlt">
-                Reset to Default
-            </MudButton>
-        }
-    </MudItem>
+    </section>
 }
 
 @code {

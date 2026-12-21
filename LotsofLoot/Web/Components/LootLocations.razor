@@ -16,16 +16,12 @@
         continue;
     }
 
-    <MudItem xs="12">
-        <MudPaper Class="align-center mud-width-full ma-1" Elevation="0">
-            <MudText>@location.Name</MudText>
-            <MudDivider />
-        </MudPaper>
-    </MudItem>
+    <h3 class="lotsofloot-group-label">@location.Name</h3>
 
     <ConfigSlider SliderType="double" Key="@($"Loot.Locations.{location.Key}LooseLootMultiplier")"
                   Label="Loose loot multiplier"
                   Tooltip="Sets the loose loot multiplier"
+                  HideDescription="true"
                   Value="Preset.LooseLootMultiplier[location.MapId]"
                   ValueChanged="@(value => Preset.LooseLootMultiplier[location.MapId] = value)"
                   OriginalValue="Original.LooseLootMultiplier[location.MapId]"
@@ -38,6 +34,7 @@
     <ConfigSlider SliderType="double" Key="@($"Loot.Locations.{location.Key}StaticLootMultiplier")"
                   Label="Static loot multiplier"
                   Tooltip="Sets the static loot multiplier"
+                  HideDescription="true"
                   Value="Preset.StaticLootMultiplier[location.MapId]"
                   ValueChanged="@(value => Preset.StaticLootMultiplier[location.MapId] = value)"
                   OriginalValue="Original.StaticLootMultiplier[location.MapId]"
@@ -52,6 +49,7 @@
         <ConfigSlider SliderType="double" Key="@($"Loot.Locations.{location.Key}MarkedLootMultiplier")"
                       Label="Marked room loot multiplier"
                       Tooltip="Sets the Marked room loot multiplier, the higher the value the more item probability"
+                      HideDescription="true"
                       Value="Preset.MarkedRoomConfig.Multiplier[location.MapId]"
                       ValueChanged="@(value => Preset.MarkedRoomConfig.Multiplier[location.MapId] = value)"
                       OriginalValue="Original.MarkedRoomConfig.Multiplier[location.MapId]"
@@ -66,6 +64,7 @@
         <ConfigSlider SliderType="double" Key="@($"Loot.Locations.{location.Key}RefLootMultiplier")"
                       Label="Ref room loot multiplier"
                       Tooltip="Sets the Ref room loot multiplier, the higher the value the more item probability"
+                      HideDescription="true"
                       Value="Preset.RefRoomConfig.Multiplier[location.MapId]"
                       ValueChanged="@(value => Preset.RefRoomConfig.Multiplier[location.MapId] = value)"
                       OriginalValue="Original.RefRoomConfig.Multiplier[location.MapId]"
@@ -78,6 +77,7 @@
     <ConfigSlider SliderType="int" Key="@($"Loot.Locations.{location.Key}LootGeneratorLimit")"
                   Label="Loot generator limit"
                   Tooltip="Sets the limit on the amount of loot that will be generated"
+                  HideDescription="true"
                   Value="Preset.Limits[location.MapId]"
                   ValueChanged="@(value => Preset.Limits[location.MapId] = value)"
                   OriginalValue="Original.Limits[location.MapId]"
@@ -92,6 +92,7 @@
         <ConfigSlider SliderType="int" Key="@($"Loot.Locations.{location.Key}TarcoinLimit")"
                       Label="TarCoin stack limit"
                       Tooltip="Most TarCoin stacks one raid can spawn. The default is the map's own limit, 0 spawns none"
+                      HideDescription="true"
                       Value="TarcoinLimit(Preset, location.MapId)"
                       ValueChanged="@(value => Preset.Tarcoins.MapLimits[location.MapId] = value)"
                       OriginalValue="TarcoinLimit(Original, location.MapId)"
@@ -103,6 +104,7 @@
         <ConfigSlider SliderType="double" Key="@($"Loot.Locations.{location.Key}TarcoinMultiplier")"
                       Label="TarCoin chance multiplier"
                       Tooltip="Multiplies the TarCoin chance of this map's safes, registers and loose money spots. Marked rooms keep theirs"
+                      HideDescription="true"
                       Value="TarcoinHelper.GetMapMultiplier(location.MapId, Preset.Tarcoins)"
                       ValueChanged="@(value => Preset.Tarcoins.MapShareMultipliers[location.MapId] = value)"
                       OriginalValue="TarcoinHelper.GetMapMultiplier(location.MapId, Original.Tarcoins)"

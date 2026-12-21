@@ -9,18 +9,14 @@
 <PageTitle>Pool settings - Lots of Loot Redux</PageTitle>
 
 <LotsofLootLayout>
-    <MudPaper Elevation="0" Class="lotsofloot-hero spt-panel pa-5">
-        <MudText Typo="Typo.overline" Class="spt-kicker">Settings</MudText>
-        <MudText Typo="Typo.h3" Class="spt-title">Pools &amp; Containers</MudText>
-        <MudText Typo="Typo.body2" Class="spt-subtitle mt-2">Bias individual items inside their loose loot pools and change how often static containers spawn loot.</MudText>
-    </MudPaper>
+    <p class="lotsofloot-lead">Make items more or less likely in loose loot pools, and change how often static containers hold loot.</p>
+
 
     <SettingsFilterBar Placeholder="Filter settings...">
         <MudExpansionPanels MultiExpansion="true">
             <MudExpansionPanel @bind-Expanded="poolsExpanded">
                 <TitleContent><PanelTitle Text="Loose loot pools" KeyPrefix="Pools.LooseLoot." /></TitleContent>
                 <ChildContent>
-                <MudGrid>
                     <ConfigMongoIdDictionary Key="Pools.LooseLoot.ChangeRelativeProbabilityInPool"
                                           Label="Relative probability in pool"
                                           Tooltip="Multiplies an item's relative probability in loose loot pools and inside loose containers and backpacks. 0 excludes the item from these pools. Applies to container contents even when item weights are disabled"
@@ -38,14 +34,12 @@
                     <NormalizedLoot KeyPrefix="Pools.LooseLoot.Normalized"
                                     BindConfig="configService.EditablePresetHolder.presetConfig.NormalizedLooseLootConfig"
                                     OriginalConfig="configService.LotsofLootPresetConfig.NormalizedLooseLootConfig" />
-                </MudGrid>
                 </ChildContent>
             </MudExpansionPanel>
 
             <MudExpansionPanel @bind-Expanded="containersExpanded">
                 <TitleContent><PanelTitle Text="Static containers" KeyPrefix="Pools.Containers." /></TitleContent>
                 <ChildContent>
-                <MudGrid>
                     <ConfigMongoIdDictionary Key="Pools.Containers.FillChance"
                                           Label="Container fill chance"
                                           Tooltip="Relative chance multiplier that no items spawn in this container. 0 means items every time, 1 leaves the container untouched"
@@ -56,7 +50,6 @@
                     <NormalizedLoot KeyPrefix="Pools.Containers.Normalized"
                                     BindConfig="configService.EditablePresetHolder.presetConfig.NormalizedStaticLootConfig"
                                     OriginalConfig="configService.LotsofLootPresetConfig.NormalizedStaticLootConfig" />
-                </MudGrid>
                 </ChildContent>
             </MudExpansionPanel>
             </MudExpansionPanels>

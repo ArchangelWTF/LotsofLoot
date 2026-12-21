@@ -1,0 +1,49 @@
+@* Name, description and undo buttons above a list of items. *@
+
+<div class="lotsofloot-collection-head">
+    <div class="lotsofloot-field-text">
+        <div class="lotsofloot-field-label-row">
+            <span class="lotsofloot-field-label">@Label</span>
+            @if (!string.IsNullOrEmpty(WarningText))
+            {
+                <ConfigWarning Text="@WarningText" />
+            }
+            <span class="lotsofloot-faint">@Summary</span>
+            @if (ChangedCount > 0)
+            {
+                <span class="lotsofloot-changed-count">@ChangedCount changed</span>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Description))
+        {
+            <span class="lotsofloot-field-description">@Description</span>
+        }
+    </div>
+
+    <div class="lotsofloot-collection-actions">
+        @if (IsChanged && OnUndo.HasDelegate)
+        {
+            <button type="button" class="lotsofloot-btn lotsofloot-btn-small" @onclick="OnUndo">Undo all</button>
+        }
+        @if (!IsDefault && OnReset.HasDelegate)
+        {
+            <button type="button" class="lotsofloot-btn lotsofloot-btn-small" @onclick="OnReset">Reset to default</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required string Label { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? WarningText { get; set; }
+
+    /// <summary>Size of the list, such as "31 items"</summary>
+    [Parameter] public string? Summary { get; set; }
+
+    [Parameter] public int ChangedCount { get; set; }
+    [Parameter] public bool IsChanged { get; set; }
+    [Parameter] public bool IsDefault { get; set; } = true;
+
+    [Parameter] public EventCallback OnUndo { get; set; }
+    [Parameter] public EventCallback OnReset { get; set; }
+}

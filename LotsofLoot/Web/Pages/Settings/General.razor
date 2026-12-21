@@ -10,14 +10,10 @@
 <PageTitle>General settings - Lots of Loot Redux</PageTitle>
 
 <LotsofLootLayout>
-    <MudPaper Elevation="0" Class="lotsofloot-hero spt-panel pa-5">
-        <MudText Typo="Typo.overline" Class="spt-kicker">Settings</MudText>
-        <MudText Typo="Typo.h3" Class="spt-title">General</MudText>
-        <MudText Typo="Typo.body2" Class="spt-subtitle mt-2">Configure global loot behavior and market restrictions.</MudText>
-    </MudPaper>
+    <p class="lotsofloot-lead">Configure global loot behavior and market restrictions.</p>
+
     <SettingsFilterBar Placeholder="Filter settings...">
-    <MudPaper Elevation="0" Class="lotsofloot-section spt-panel pa-4">
-            <MudGrid>
+        <section class="lotsofloot-card">
                 <ConfigSwitch Key="General.LootOverlayEnabled"
                   Label="Enable loot overlay"
                   Tooltip="Allows the loot generator to pick multiple of the same spawnpoints so that loot can spawn on top of one another"
@@ -98,19 +94,18 @@
                   DefaultValue="false"/>
 #endif
                 }
-            </MudGrid>
-        </MudPaper>
+        </section>
 
         @{
 #if SPT_5_0
-        <MudPaper Elevation="0" Class="lotsofloot-section spt-panel pa-4">
-            <MudText Typo="Typo.h6">TarCoins</MudText>
-            <MudText Typo="Typo.body2" Class="lotsofloot-option-description">
+        <section class="lotsofloot-section">
+            <h2 class="lotsofloot-section-title">TarCoins</h2>
+            <p class="lotsofloot-lead">
                 TarCoins only spawn on maps with a TarCoin limit, and never more stacks than it allows. Every map but Ground
                 Zero, the tutorial and Terminal sets its own limit, and the Loot page can change it per map. A share of 0.05
                 makes one draw in twenty a TarCoin stack.
-            </MudText>
-            <MudGrid>
+            </p>
+            <div class="lotsofloot-card">
                 <ConfigSwitch Key="Tarcoins.Enabled"
                   Label="Spawn TarCoins"
                   Tooltip="Adds TarCoins to marked rooms, safes and cash registers"
@@ -204,25 +199,28 @@
                       OriginalValue="configService.LotsofLootPresetConfig.Tarcoins.Containers"
                       DefaultValue="tarcoinDefaults.Containers"/>
                 }
-            </MudGrid>
-        </MudPaper>
+            </div>
+        </section>
 #endif
         }
 
-        <MudPaper Elevation="0" Class="lotsofloot-section spt-panel pa-4">
-            <MudText Typo="Typo.h6">Mod</MudText>
-            <MudText Typo="Typo.body2" Class="lotsofloot-option-description">
-                These settings live in the mod's config.json rather than in a preset. The Save button does not apply to
-                them, they are written as soon as you change them.
-            </MudText>
-
-            <MudSwitch T="bool"
-                       Class="mt-3"
-                       Color="Color.Warning"
-                       Label="Enable debug logging"
-                       Value="ConfigService.LotsofLootConfig.IsDebugEnabled"
-                       ValueChanged="OnDebugChanged" />
-        </MudPaper>
+        <section class="lotsofloot-section">
+            <h2 class="lotsofloot-section-title">Mod</h2>
+            <p class="lotsofloot-lead">
+                This setting belongs to the mod instead of a preset. It is saved as soon as you change it.
+            </p>
+            <div class="lotsofloot-card">
+                <SettingRow Label="Debug logging" Description="Writes details about loot generation to the server log">
+                    <span class="lotsofloot-switch-state">@(ConfigService.LotsofLootConfig.IsDebugEnabled ? "On" : "Off")</span>
+                    <MudSwitch T="bool"
+                               Size="Size.Small"
+                               Color="Color.Warning"
+                               Value="ConfigService.LotsofLootConfig.IsDebugEnabled"
+                               ValueChanged="OnDebugChanged"
+                               aria-label="Debug logging" />
+                </SettingRow>
+            </div>
+        </section>
     </SettingsFilterBar>
 </LotsofLootLayout>
 

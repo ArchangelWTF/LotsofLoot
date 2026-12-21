@@ -2,33 +2,22 @@
 @inject ConfigService configService
 @inject LocaleCacheService localeCacheService
 
-@* Editor for any Dictionary<MongoId, double> in the preset, over either the item or the item-group locale
-   cache. Rows are one line each and long dictionaries get virtualized, because Containers alone is 31 entries. *@
+@* Editor for any Dictionary<MongoId, double> in the preset. The keys are items or item groups. Long
+   dictionaries get virtualized, because Containers alone is 31 entries. *@
 
 @if (MatchesFilter)
 {
-    <MudItem xs="12">
-        <div class="lotsofloot-collection-header">
-            <div class="lotsofloot-option-title-row">
-                @if (!string.IsNullOrEmpty(WarningText))
-                {
-                    <ConfigWarning Text="@WarningText" />
-                }
-                <MudText Typo="Typo.h6">@Label</MudText>
-            </div>
-            <MudText Typo="Typo.body2" Class="lotsofloot-option-description">@Tooltip</MudText>
-            <div class="lotsofloot-collection-summary">
-                <span class="lotsofloot-kind lotsofloot-kind-object">Object</span>
-                <span>@Value.Count @EntityNoun@(Value.Count == 1 ? string.Empty : "s")</span>
-                @if (ChangedCount > 0)
-                {
-                    <span class="lotsofloot-kind lotsofloot-kind-changed">@ChangedCount changed</span>
-                }
-            </div>
-        </div>
-    </MudItem>
+    <section class="lotsofloot-collection">
+        <CollectionHeader Label="@Label"
+                          Description="@Tooltip"
+                          WarningText="@WarningText"
+                          Summary="@Summary"
+                          ChangedCount="@ChangedCount"
+                          IsChanged="@(ShowUndo && !DictionariesEqual(Value, OriginalValue))"
+                          IsDefault="@(!ShowDefault || DictionariesEqual(Value, DefaultValue))"
+                          OnUndo="Undo"
+                          OnReset="SetDefault" />
 
-    <MudItem xs="12">
         <div class="lotsofloot-dict">
             <div class="lotsofloot-dict-head">
                 <span>@EntityLabel</span>
@@ -40,7 +29,7 @@
             <div class="@(ShouldVirtualize ? "lotsofloot-dict-body lotsofloot-dict-body-scroll" : "lotsofloot-dict-body")">
                 @if (ShouldVirtualize)
                 {
-                    <Virtualize Items="Rows" Context="row" ItemSize="46" OverscanCount="8">
+                    <Virtualize Items="Rows" Context="row" ItemSize="45" OverscanCount="8">
                         @RenderRow(row)
                     </Virtualize>
                 }
@@ -55,7 +44,8 @@
 
             <div class="lotsofloot-dict-row lotsofloot-dict-row-new">
                 <MudAutocomplete T="string"
-                                 Placeholder="@($"Add a {EntityNoun}...")"
+                                 PopoverClass="lotsofloot-popover"
+                                 Placeholder="@($"Add {EntityNoun}...")"
                                  Value="@newKey"
                                  ValueChanged="@(value => newKey = value)"
                                  SearchFunc="@SearchLocaleKeys"
@@ -70,32 +60,10 @@
                                  CoerceText="false" />
                 <span class="lotsofloot-dict-id">@(IsValidNewKey ? newKey : string.Empty)</span>
                 <MudNumericField T="double" HideSpinButtons="true" @bind-Value="newValue" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                <MudButton OnClick="AddItem"
-                           Variant="Variant.Filled"
-                           Color="Color.Warning"
-                           StartIcon="@Icons.Material.Filled.Add"
-                           Size="Size.Small"
-                           Disabled="@(!IsValidNewKey)">
-                    Add
-                </MudButton>
+                <button type="button" class="lotsofloot-btn lotsofloot-btn-accent" disabled="@(!IsValidNewKey)" @onclick="AddItem">Add</button>
             </div>
         </div>
-    </MudItem>
-
-    <MudItem xs="12" Class="d-flex justify-end gap-2">
-        @if (ShowUndo && !DictionariesEqual(Value, OriginalValue))
-        {
-            <MudButton OnClick="Undo" Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Undo">
-                Undo All
-            </MudButton>
-        }
-        @if (ShowDefault && !DictionariesEqual(Value, DefaultValue))
-        {
-            <MudButton OnClick="SetDefault" Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small" StartIcon="@Icons.Material.Filled.RestartAlt">
-                Reset to Default
-            </MudButton>
-        }
-    </MudItem>
+    </section>
 }
 
 @code {
@@ -110,7 +78,7 @@
     [Parameter] public string? Tooltip { get; set; }
     [Parameter] public string? WarningText { get; set; }
 
-    /// <summary>Which locale cache backs the autocomplete, and what a row is called in the UI</summary>
+    /// <summary>What the list holds. Decides what the search finds and what a row is called</summary>
     [Parameter] public LocaleSource Source { get; set; } = LocaleSource.Items;
 
     [Parameter] public required Dictionary<MongoId, double> Value { get; set; }
@@ -126,15 +94,25 @@
 
     private bool MatchesFilter => SettingsFilter.Matches(FilterText, Label, Key, Tooltip);
 
-
     /// <summary>Past this many rows the list gets its own scroll area rather than growing the page</summary>
     private const int VirtualizeThreshold = 12;
 
     private string newKey = string.Empty;
     private double newValue;
 
-    private string EntityLabel => Source == LocaleSource.ItemGroups ? "Group" : "Item";
-    private string EntityNoun => Source == LocaleSource.ItemGroups ? "group" : "item";
+    private string EntityLabel => Source switch
+    {
+        LocaleSource.ItemGroups => "Group",
+        _ => "Item",
+    };
+
+    private string EntityNoun => Source switch
+    {
+        LocaleSource.ItemGroups => "a group",
+        _ => "an item",
+    };
+
+    private string Summary => $"{Value.Count} {EntityLabel.ToLowerInvariant()}{(Value.Count == 1 ? string.Empty : "s")}";
 
     private List<KeyValuePair<MongoId, double>> Rows => [.. Value];
     private bool ShouldVirtualize => Value.Count > VirtualizeThreshold;
@@ -144,6 +122,7 @@
     private RenderFragment RenderRow(KeyValuePair<MongoId, double> row) =>
         @<div class="@(IsItemChanged(row.Key) ? "lotsofloot-dict-row lotsofloot-dict-row-changed" : "lotsofloot-dict-row")">
             <MudAutocomplete T="string"
+                             PopoverClass="lotsofloot-popover"
                              Value="@row.Key"
                              ValueChanged="@(newKeyValue => OnKeyChanged(row.Key, newKeyValue))"
                              SearchFunc="@SearchLocaleKeys"
@@ -164,7 +143,7 @@
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense" />
             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                           Color="Color.Error"
+                           Class="lotsofloot-remove"
                            Size="Size.Small"
                            Title="Remove"
                            OnClick="@(() => RemoveItem(row.Key))" />

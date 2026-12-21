@@ -3,41 +3,36 @@
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
 
-<MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="lotsofloot-toolbar">
-    <MudStack Row AlignItems="AlignItems.Center" Spacing="1" Class="lotsofloot-nav">
+<header class="lotsofloot-header">
+    <h1 class="lotsofloot-h1">Lots of Loot Redux</h1>
+    <p class="lotsofloot-lead">Version @ConfigService.ModMetadata.Version, using preset @ConfigService.CurrentlyLoadedPreset</p>
+</header>
+
+<div class="lotsofloot-bar">
+    <nav class="lotsofloot-tabs" aria-label="Lots of Loot pages">
         @foreach (var item in MenuItems)
         {
-            if (item.Children.Count == 0)
-            {
-                <MudButton Class="@GetActiveClass(item.BasePage)" Href="@item.Href" Variant="Variant.Text" Color="Color.Inherit">@item.Title</MudButton>
-            }
-            else
-            {
-                <MudMenu Class="@GetActiveClass(item.BasePage)" Label="@item.Title" Variant="Variant.Text" Color="Color.Inherit"
-                         EndIcon="@Icons.Material.Filled.KeyboardArrowDown" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter">
-                    @foreach (var child in item.Children)
-                    {
-                        <MudMenuItem Href="@child.Href">@child.Title</MudMenuItem>
-                    }
-                </MudMenu>
-            }
+            var active = IsActive(item);
+            <a class="@(active ? "lotsofloot-tab lotsofloot-tab-active" : "lotsofloot-tab")"
+               href="@item.Href"
+               aria-current="@(active ? "page" : null)">@item.Title</a>
         }
-    </MudStack>
+    </nav>
 
-    <MudStack Row AlignItems="AlignItems.Center" Spacing="2" Class="lotsofloot-actions">
+    <div class="lotsofloot-actions">
         @if (HasPendingChanges)
         {
-            <MudChip T="string" Size="Size.Small" Color="Color.Warning" OnClick="@(() => DrawerOpenChanged.InvokeAsync(true))">
+            <button type="button" class="lotsofloot-btn lotsofloot-btn-ghost" @onclick="@(() => DrawerOpenChanged.InvokeAsync(true))">
                 @PendingChangeCount unsaved
-            </MudChip>
+            </button>
         }
 
-        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Refresh"
-                   OnClick="OnReloadClicked" Disabled="@isSaving">Reload</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Save"
-                   OnClick="OnSaveClicked" Disabled="@(isSaving || !HasPendingChanges)">@(isSaving ? "Saving..." : "Save")</MudButton>
-    </MudStack>
-</MudStack>
+        <button type="button" class="lotsofloot-btn" disabled="@isSaving" @onclick="OnReloadClicked">Reload</button>
+        <button type="button" class="lotsofloot-btn lotsofloot-btn-primary" disabled="@(isSaving || !HasPendingChanges)" @onclick="OnSaveClicked">
+            @(isSaving ? "Saving..." : "Save")
+        </button>
+    </div>
+</div>
 
 @code {
     [Parameter, EditorRequired]
@@ -128,18 +123,9 @@
         }
     }
 
-    private string GetActiveClass(BasePage page) => page == GetBasePage() ? "lotsofloot-nav-active" : string.Empty;
-
-    private BasePage GetBasePage()
+    private bool IsActive(NavItem item)
     {
-        var path = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
-        if (path is "lotsofloot" or "lotsofloot/")
-        {
-            return BasePage.Home;
-        }
-
-        return path.StartsWith("lotsofloot/settings", StringComparison.OrdinalIgnoreCase)
-            ? BasePage.Settings
-            : BasePage.None;
+        var path = new Uri(NavigationManager.Uri).AbsolutePath.TrimEnd('/');
+        return string.Equals(path, item.Href, StringComparison.OrdinalIgnoreCase);
     }
 }
