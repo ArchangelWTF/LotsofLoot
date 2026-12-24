@@ -6,7 +6,7 @@
     <OutputType>Library</OutputType>
     <ReleaseOutputDir>..\Build\$(SptVersion)\SPT_Runtime\user\mods\archangelwtf-lotsoflootredux\</ReleaseOutputDir>
     <SptPackageVersion Condition="'$(SptVersion)' == '4.1'">4.1.2</SptPackageVersion>
-    <SptPackageVersion Condition="'$(SptVersion)' == '5.0'">5.0.0-pre.202612101901</SptPackageVersion>
+    <SptPackageVersion Condition="'$(SptVersion)' == '5.0'">5.0.0</SptPackageVersion>
     <!-- Local default; CI overrides it from the release tag with -p:Version= -->
     <Version>5.0.0</Version>
   </PropertyGroup>

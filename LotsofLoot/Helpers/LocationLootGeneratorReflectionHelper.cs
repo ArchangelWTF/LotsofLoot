@@ -13,6 +13,7 @@ public class LocationLootGeneratorReflectionHelper
     private static MethodInfo? _forcedDynamicLootMethod = null;
     private static MethodInfo? _looseLootMultiplierForLocationMethod = null;
     private static FieldInfo? _counterTrackerField = null;
+    private static MethodInfo? _chooseAlwaysSpawnPointsMethod = null;
 
     public List<SpawnpointTemplate> GetForcedDynamicLoot(
         LocationLootGenerator locationLootGenerator,
@@ -84,5 +85,20 @@ public class LocationLootGeneratorReflectionHelper
             ?? throw new MissingFieldException($"Could not find a CounterTrackerHelper on {nameof(LocationLootGenerator)}");
 
         return (CounterTrackerHelper)_counterTrackerField.GetValue(locationLootGenerator)!;
+    }
+
+    /// <summary>
+    /// Roll the chance of each point marked IsAlwaysSpawn. SPT 4.1 has no such roll
+    /// </summary>
+    /// <param name="locationLootGenerator">Generator that is building the raid's loot</param>
+    /// <param name="spawnPoints">Spawn points to roll</param>
+    /// <returns>Points marked IsAlwaysSpawn that hold loot this raid</returns>
+    public List<Spawnpoint> ChooseAlwaysSpawnPoints(LocationLootGenerator locationLootGenerator, IEnumerable<Spawnpoint> spawnPoints)
+    {
+        _chooseAlwaysSpawnPointsMethod ??=
+            typeof(LocationLootGenerator).GetMethod("ChooseAlwaysSpawnPoints", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new MissingMethodException($"Could not find 'ChooseAlwaysSpawnPoints' on {nameof(LocationLootGenerator)}");
+
+        return (List<Spawnpoint>)_chooseAlwaysSpawnPointsMethod.Invoke(locationLootGenerator, [spawnPoints])!;
     }
 }

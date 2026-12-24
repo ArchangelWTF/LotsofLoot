@@ -70,13 +70,7 @@ public class LotsofLootLocationLootGenerator(
                 .SpawnpointsForced.Where(point => !point.Template.Id.StartsWith("christmas", StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-#if SPT_5_0
-        // Scourge quest items spawn only while that event runs
-        if (!seasonalEventService.ScourgeEventEnabled())
-        {
-            dynamicForcedSpawnPoints.RemoveAll(point => point.Template.Id.Contains("scourge", StringComparison.OrdinalIgnoreCase));
-        }
-#endif
+        List<Spawnpoint> alwaysSpawnPoints = [];
 
         var blacklistedSpawnPoints = locationConfig.LooseLootBlacklist.GetValueOrDefault(locationName);
 
@@ -116,10 +110,9 @@ public class LotsofLootLocationLootGenerator(
                 continue;
             }
 
-            // Handle IsAlwaysSpawn, add to forced spawn points and skip these
             if (spawnPoint.Template.IsAlwaysSpawn == true)
             {
-                dynamicForcedSpawnPoints.Add(spawnPoint);
+                alwaysSpawnPoints.Add(spawnPoint);
                 continue;
             }
 
@@ -132,6 +125,18 @@ public class LotsofLootLocationLootGenerator(
 
             spawnPointArray.Add(new ProbabilityObject<string, Spawnpoint>(spawnPoint.Template.Id, spawnPoint.Probability ?? 0, spawnPoint));
         }
+
+#if SPT_5_0
+        dynamicForcedSpawnPoints.AddRange(locationLootGeneratorReflectionHelper.ChooseAlwaysSpawnPoints(sptGenerator, alwaysSpawnPoints));
+
+        // Scourge quest items spawn only while that event runs
+        if (!seasonalEventService.ScourgeEventEnabled())
+        {
+            dynamicForcedSpawnPoints.RemoveAll(point => point.Template.Id.Contains("scourge", StringComparison.OrdinalIgnoreCase));
+        }
+#else
+        dynamicForcedSpawnPoints.AddRange(alwaysSpawnPoints);
+#endif
 
         loot.AddRange(
             locationLootGeneratorReflectionHelper.GetForcedDynamicLoot(sptGenerator, dynamicForcedSpawnPoints, locationName, staticAmmoDist)
