@@ -229,6 +229,12 @@ public class BackpackSimpleItemCreator(
                         continue;
                     }
                 }
+
+                // Few other items fit in key cases. Once the limits are reached, one of those would fill all the space that is left
+                if (items[drawnItemTpl].Properties?.StackMaxSize <= 1)
+                {
+                    itemArray = itemArray.Filter(i => i.Key != drawnItemTpl);
+                }
             }
 
             ContainerItem lootItem = context.CreateStaticLootItem(drawnItemTpl, staticAmmoDist, id);
