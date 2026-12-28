@@ -38,6 +38,7 @@ public sealed class TarcoinPresetConfig
             ["tarkovstreets"] = 0.45,
             ["lighthouse"] = 8,
             ["sandbox_high"] = 1.7,
+            ["end_of_line"] = 2.5,
             ["laboratory_dark"] = 2.4,
             ["factory_event"] = 15,
             ["laboratory_event"] = 2.7,

@@ -44,6 +44,7 @@ public static class PresetLocations
         new("Labyrinth", "labyrinth", "Labyrinth", 3000),
 #if SPT_5_0
         new("Icebreaker", "icebreaker", "Icebreaker", 3000),
+        new("EndOfTheLine", "end_of_line", "End of the Line", 10000),
         new("LaboratoryDark", "laboratory_dark", "Laboratory (Dark)", 10000),
         new("InfectedFactory", "factory_event", "Infected Factory", 2000),
         new("InfectedLab", "laboratory_event", "Infected Lab", 10000),

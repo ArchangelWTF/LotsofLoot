@@ -29,6 +29,7 @@
     "sandbox_high": 4,
     "labyrinth": 4,
     "icebreaker": 4,
+    "end_of_line": 4,
     "laboratory_dark": 4,
     "factory_event": 4,
     "laboratory_event": 4
@@ -48,6 +49,7 @@
     "sandbox_high": 2,
     "labyrinth": 2,
     "icebreaker": 2,
+    "end_of_line": 2,
     "laboratory_dark": 2,
     "factory_event": 2,
     "laboratory_event": 2
@@ -67,6 +69,7 @@
     "sandbox_high": 10000,
     "labyrinth": 3000,
     "icebreaker": 3000,
+    "end_of_line": 10000,
     "laboratory_dark": 10000,
     "factory_event": 2000,
     "laboratory_event": 10000
@@ -245,6 +248,7 @@
       "tarkovstreets": 0.45,
       "lighthouse": 8,
       "sandbox_high": 1.7,
+      "end_of_line": 2.5,
       "laboratory_dark": 2.4,
       "factory_event": 15,
       "laboratory_event": 2.7

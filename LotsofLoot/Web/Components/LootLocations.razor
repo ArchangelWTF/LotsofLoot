@@ -128,6 +128,12 @@
     /// </summary>
     private bool IsLocationVisible(LootLocation location)
     {
+        // End of the Line only exists with the Season Backport mod
+        if (locationTable.GetLocation(location.MapId) is null)
+        {
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(FilterText))
         {
             return true;
