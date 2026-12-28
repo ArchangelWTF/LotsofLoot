@@ -72,7 +72,8 @@ public class LotsofLootItemHelper(
         foreach (var item in candidates)
         {
             // Read the current template, even when candidate IDs came from a cached container filter.
-            if (item.Properties?.QuestItem == true)
+            // The game gives items that never spawn as loot this rarity, such as prestige rewards and secure containers
+            if (item.Properties?.QuestItem == true || item.Properties?.RarityPvE == "Not_exist")
             {
                 continue;
             }

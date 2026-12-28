@@ -15,6 +15,7 @@ using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Services;
 using SPTarkov.Server.Core.Services.Items;
+using SPTarkov.Server.Core.Services.Server;
 using SPTarkov.Server.Core.Utils;
 using SPTarkov.Server.Core.Utils.Cloners;
 
@@ -26,6 +27,7 @@ public class BackpackSimpleItemCreator(
     PoolMultipliers poolMultipliers,
     TemplateTable templateTable,
     ItemFilterService itemFilterService,
+    SeasonalEventService seasonalEventService,
     ItemHelper itemHelper,
     RandomUtil randomUtil,
     LotsofLootItemHelper lotsofLootItemHelper,
@@ -140,6 +142,7 @@ public class BackpackSimpleItemCreator(
 
         var preset = configService.LotsofLootPresetConfig;
         HashSet<MongoId> configBlacklist = [.. preset.LootinLooseContainer.Blacklist.GetValueOrDefault(tpl) ?? []];
+        var inactiveSeasonalItems = seasonalEventService.GetInactiveSeasonalEventItems();
         var candidates = whitelist
             .Where(itemTpl =>
 #if SPT_5_0
@@ -147,6 +150,7 @@ public class BackpackSimpleItemCreator(
                 itemTpl != ItemTpl.MONEY_TARCOIN &&
 #endif
                 !configBlacklist.Contains(itemTpl)
+                && !inactiveSeasonalItems.Contains(itemTpl)
                 && !itemHelper.IsOfBaseclass(itemTpl, BaseClasses.BUILT_IN_INSERTS)
                 && !itemFilterService.IsItemBlacklisted(itemTpl)
                 && !itemFilterService.IsLootableItemBlacklisted(itemTpl)
@@ -167,7 +171,11 @@ public class BackpackSimpleItemCreator(
 
         if (itemArray.Count == 0)
         {
-            logger.Warning($"{tpl} whitelist is empty");
+            if (logger.IsDebug())
+            {
+                logger.Debug($"{tpl} has no items that can spawn in it");
+            }
+
             return [];
         }
 
