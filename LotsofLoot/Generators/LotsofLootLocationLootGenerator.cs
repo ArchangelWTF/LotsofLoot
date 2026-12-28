@@ -60,7 +60,6 @@ public class LotsofLootLocationLootGenerator(
         List<SpawnpointTemplate> loot = [];
 
         bool christmasEnabled = seasonalEventService.ChristmasEventEnabled();
-        bool seasonalEventActive = seasonalEventService.SeasonalEventEnabled();
         var seasonalItemTplBlacklist = seasonalEventService.GetInactiveSeasonalEventItems();
 
         // Build the list of forced loot from `SpawnpointsForced`, remove christmas items if season is not active
@@ -239,7 +238,7 @@ public class LotsofLootLocationLootGenerator(
             spawnPoint.Template.Items = spawnPoint
                 .Template.Items.Where(item =>
                     !itemFilterService.IsLootableItemBlacklisted(item.Template)
-                    && (seasonalEventActive || !seasonalItemTplBlacklist.Contains(item.Template))
+                    && !seasonalItemTplBlacklist.Contains(item.Template)
                 )
                 .ToList();
 
